@@ -1,0 +1,21 @@
+# Ignorar carpetas de dependencias
+node_modules/
+backend/venv/
+backend/__pycache__/
+backend/app/__pycache__/
+
+# Ignorar archivos de entorno
+.env
+backend/.env
+
+# Ignorar archivos de compilación
+frontend/dist/
+frontend/build/
+
+# Ignorar archivos del sistema y logs
+*.log
+.DS_Store
+Thumbs.db
+
+# Ignorar base de datos persistente si está en el root (aunque Docker usa volúmenes)
+pgdata/

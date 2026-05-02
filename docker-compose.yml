@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # ==========================================================
+  # SERVIDOR DE BASE DE DATOS POSTGRESQL
+  # ==========================================================
+  database:
+    image: postgres:16-alpine
+    container_name: erp_database
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: erp_institute
+      POSTGRES_USER: erp_admin
+      POSTGRES_PASSWORD: erp_password
+      # Configuración recomendada para la zona horaria en Latam
+      TZ: America/Bogota 
+    ports:
+      # Expone el puerto por defecto de PostgreSQL a tu computadora
+      # Cambiado a 5433 para evitar conflictos con instalaciones locales en Windows
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U erp_admin -d erp_institute"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      # Volumen persistente: Para que tus datos no se borren si apagas el contenedor
+      - erp_db_data:/var/lib/postgresql/data
+      
+      # ==============================================================
+      # AUTO-INICIALIZACIÓN MÁGICA
+      # Docker ejecutará esta carpeta solo la primera vez que se crea.
+      # Mapeamos tus archivos con prefijos (01, 02, 03) para forzar 
+      # a la BD a ejecutarlos en un orden estrictamente seguro.
+      # ==============================================================
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01_schema.sql
+      - ./database/logic.sql:/docker-entrypoint-initdb.d/02_logic.sql
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/03_seed.sql
+
+  # ==========================================================
+  # BACKEND API FASTAPI
+  # ==========================================================
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: erp_backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    depends_on:
+      database:
+        condition: service_healthy # Espera hasta que Postgres acepte conexiones
+    env_file:
+      - ./backend/.env.example # Para desarrollo mapeamos desde el example
+    volumes:
+      - ./backend/app:/app/app # Live reload: mapeo para que los cambios en código se reflejen
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+# Declaramos el volumen nombrado arriba
+volumes:
+  erp_db_data:

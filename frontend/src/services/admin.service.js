@@ -1,0 +1,503 @@
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+
+const getHeaders = () => {
+    const token = localStorage.getItem('token');
+    return {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+    };
+};
+
+export const adminService = {
+    // Sedes
+    getSedes: async () => {
+        const response = await fetch(`${API_URL}/admin/sedes`, { headers: getHeaders() });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al obtener sedes');
+        }
+        return response.json();
+    },
+    createSede: async (sedeData) => {
+        const response = await fetch(`${API_URL}/admin/sedes`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(sedeData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al crear sede');
+        }
+        return response.json();
+    },
+    updateSede: async (sedeId, sedeData) => {
+        const response = await fetch(`${API_URL}/admin/sedes/${sedeId}`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify(sedeData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al actualizar sede');
+        }
+        return response.json();
+    },
+    deleteSede: async (sedeId) => {
+        const response = await fetch(`${API_URL}/admin/sedes/${sedeId}`, {
+            method: 'DELETE',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al eliminar sede');
+        }
+        return response.json();
+    },
+
+    // Aulas
+    getAulas: async () => {
+        const response = await fetch(`${API_URL}/admin/aulas`, { headers: getHeaders() });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al obtener aulas');
+        }
+        return response.json();
+    },
+    createAula: async (aulaData, sedeId) => {
+        const url = sedeId ? `${API_URL}/admin/aulas?sede_id=${sedeId}` : `${API_URL}/admin/aulas`;
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(aulaData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al crear aula');
+        }
+        return response.json();
+    },
+    updateAula: async (aulaId, aulaData) => {
+        const response = await fetch(`${API_URL}/admin/aulas/${aulaId}`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify(aulaData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al actualizar aula');
+        }
+        return response.json();
+    },
+    deleteAula: async (aulaId) => {
+        const response = await fetch(`${API_URL}/admin/aulas/${aulaId}`, {
+            method: 'DELETE',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al eliminar aula');
+        }
+        return response.json();
+    },
+
+    // Periodos
+    getPeriodos: async () => {
+        const response = await fetch(`${API_URL}/admin/periodos`, { headers: getHeaders() });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al obtener periodos');
+        }
+        return response.json();
+    },
+    createPeriodo: async (periodoData) => {
+        const response = await fetch(`${API_URL}/admin/periodos`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(periodoData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al crear periodo');
+        }
+        return response.json();
+    },
+    updatePeriodo: async (periodoId, periodoData) => {
+        const response = await fetch(`${API_URL}/admin/periodos/${periodoId}`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify(periodoData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al actualizar periodo');
+        }
+        return response.json();
+    },
+    deletePeriodo: async (id) => {
+        const response = await fetch(`${API_URL}/admin/periodos/${id}`, {
+            method: 'DELETE',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al eliminar periodo');
+        }
+        return response.json();
+    },
+
+    // Modulos
+    getModulos: async (periodoId) => {
+        const url = periodoId ? `${API_URL}/admin/modulos?periodo_id=${periodoId}` : `${API_URL}/admin/modulos`;
+        const response = await fetch(url, { headers: getHeaders() });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al obtener módulos');
+        }
+        return response.json();
+    },
+    createModulo: async (moduloData) => {
+        const response = await fetch(`${API_URL}/admin/modulos`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(moduloData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al crear módulo');
+        }
+        return response.json();
+    },
+    updateModulo: async (moduloId, moduloData) => {
+        const response = await fetch(`${API_URL}/admin/modulos/${moduloId}`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify(moduloData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al actualizar módulo');
+        }
+        return response.json();
+    },
+    deleteModulo: async (id) => {
+        const response = await fetch(`${API_URL}/admin/modulos/${id}`, {
+            method: 'DELETE',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al eliminar módulo');
+        }
+        return response.json();
+    },
+
+    // Usuarios y Roles
+    getUsers: async () => {
+        const response = await fetch(`${API_URL}/admin/users`, { headers: getHeaders() });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al obtener usuarios');
+        }
+        return response.json();
+    },
+    getRoles: async () => {
+        const response = await fetch(`${API_URL}/admin/roles`, { headers: getHeaders() });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al obtener roles');
+        }
+        return response.json();
+    },
+    createUserFromPersona: async (personaId, roles) => {
+        const response = await fetch(`${API_URL}/admin/users/from-persona`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify({ persona_id: personaId, roles })
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al generar usuario para persona');
+        }
+        return response.json();
+    },
+    createPersona: async (personaData) => {
+        const response = await fetch(`${API_URL}/admin/personas`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(personaData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al crear persona');
+        }
+        return response.json();
+    },
+    updatePersona: async (personaId, personaData) => {
+        const response = await fetch(`${API_URL}/admin/personas/${personaId}`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify(personaData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al actualizar persona');
+        }
+        return response.json();
+    },
+    deletePersona: async (personaId) => {
+        const response = await fetch(`${API_URL}/admin/personas/${personaId}`, {
+            method: 'DELETE',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al eliminar persona');
+        }
+        return response.json();
+    },
+    getPersonas: async () => {
+        const response = await fetch(`${API_URL}/admin/personas`, { headers: getHeaders() });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al obtener personas');
+        }
+        return response.json();
+    },
+    updateUser: async (userId, userData) => {
+        const response = await fetch(`${API_URL}/admin/users/${userId}`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify(userData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al actualizar usuario');
+        }
+        return response.json();
+    },
+    deleteUser: async (userId) => {
+        const response = await fetch(`${API_URL}/admin/users/${userId}`, {
+            method: 'DELETE',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al eliminar usuario');
+        }
+        return response.json();
+    },
+
+    // Carreras
+    getCarreras: async () => {
+        const response = await fetch(`${API_URL}/admin/carreras`, { headers: getHeaders() });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al obtener carreras');
+        }
+        return response.json();
+    },
+    createCarrera: async (carreraData) => {
+        const response = await fetch(`${API_URL}/admin/carreras`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(carreraData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al crear carrera');
+        }
+        return response.json();
+    },
+    updateCarrera: async (carreraId, carreraData) => {
+        const response = await fetch(`${API_URL}/admin/carreras/${carreraId}`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify(carreraData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al actualizar carrera');
+        }
+        return response.json();
+    },
+    deleteCarrera: async (id) => {
+        const response = await fetch(`${API_URL}/admin/carreras/${id}`, {
+            method: 'DELETE',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al eliminar carrera');
+        }
+        return response.json();
+    },
+
+    // Materias
+    getMaterias: async () => {
+        const response = await fetch(`${API_URL}/admin/materias`, { headers: getHeaders() });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al obtener materias');
+        }
+        return response.json();
+    },
+    createMateria: async (materiaData) => {
+        const response = await fetch(`${API_URL}/admin/materias`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(materiaData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al crear materia');
+        }
+        return response.json();
+    },
+    updateMateria: async (materiaId, materiaData) => {
+        const response = await fetch(`${API_URL}/admin/materias/${materiaId}`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify(materiaData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al actualizar materia');
+        }
+        return response.json();
+    },
+    deleteMateria: async (id) => {
+        const response = await fetch(`${API_URL}/admin/materias/${id}`, {
+            method: 'DELETE',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al eliminar materia');
+        }
+        return response.json();
+    },
+
+    // Grupos
+    getGrupos: async () => {
+        const response = await fetch(`${API_URL}/admin/grupos`, { headers: getHeaders() });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al obtener grupos');
+        }
+        return response.json();
+    },
+    createGrupo: async (grupoData, materiaId) => {
+        const url = materiaId ? `${API_URL}/admin/grupos?materia_id=${materiaId}` : `${API_URL}/admin/grupos`;
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(grupoData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al crear grupo');
+        }
+        return response.json();
+    },
+    updateGrupo: async (grupoId, grupoData) => {
+        const response = await fetch(`${API_URL}/admin/grupos/${grupoId}`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify(grupoData)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al actualizar grupo');
+        }
+        return response.json();
+    },
+    deleteGrupo: async (id) => {
+        const response = await fetch(`${API_URL}/admin/grupos/${id}`, {
+            method: 'DELETE',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al eliminar grupo');
+        }
+        return response.json();
+    },
+
+    // Asignaciones
+    assignMateriaToCarrera: async (carreraId, materiaId, semestre) => {
+        const response = await fetch(`${API_URL}/admin/carreras/${carreraId}/materias/${materiaId}?semestre=${semestre}`, {
+            method: 'POST',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al asignar materia');
+        }
+        return response.json();
+    },
+
+    // Asignaciones de Grupo
+    assignDocente: async (grupoId, docenteId) => {
+        const response = await fetch(`${API_URL}/admin/grupos/${grupoId}/docentes/${docenteId}`, {
+            method: 'POST',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al asignar docente');
+        }
+        return response.json();
+    },
+    assignEstudiante: async (grupoId, estudianteId) => {
+        const response = await fetch(`${API_URL}/admin/grupos/${grupoId}/estudiantes/${estudianteId}`, {
+            method: 'POST',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al asignar estudiante');
+        }
+        return response.json();
+    },
+    assignAula: async (grupoId, aulaId) => {
+        const response = await fetch(`${API_URL}/admin/grupos/${grupoId}/aulas/${aulaId}`, {
+            method: 'POST',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al asignar aula');
+        }
+        return response.json();
+    },
+    createContinuity: async (grupoId, targetModuloId) => {
+        const response = await fetch(`${API_URL}/admin/grupos/${grupoId}/continuidad/${targetModuloId}`, {
+            method: 'POST',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error en continuidad de grupo');
+        }
+        return response.json();
+    },
+    transferStudent: async (estudianteId, currentGrupoId, targetGrupoId) => {
+        const response = await fetch(`${API_URL}/admin/estudiantes/${estudianteId}/traslado?current_grupo_id=${currentGrupoId}&target_grupo_id=${targetGrupoId}`, {
+            method: 'POST',
+            headers: getHeaders()
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error en traslado de estudiante');
+        }
+        return response.json();
+    },
+    getHealth: async () => {
+        const response = await fetch(`${API_URL}/admin/health`, { headers: getHeaders() });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al obtener salud del sistema');
+        }
+        return response.json();
+    }
+};
