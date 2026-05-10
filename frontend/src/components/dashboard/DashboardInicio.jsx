@@ -14,7 +14,7 @@ export default function DashboardInicio({ roleName }) {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        if (roleName === 'Administrador' || roleName === 'Director') {
+        if (roleName === 'Administrador' || roleName === 'Director' || roleName === 'Docente' || roleName === 'Estudiante') {
             fetchMetrics();
         } else {
             setLoading(false);
@@ -35,13 +35,27 @@ export default function DashboardInicio({ roleName }) {
                     carreras: 0,
                     sedes: 0
                 });
+            } else if (roleName === 'Estudiante') {
+                // To avoid circular dependency with studentService inside components, we can fetch from it dynamically or just import
+                const { studentService } = await import('../../services/student.service');
+                const historial = await studentService.getHistorial();
+                const cursando = historial.filter(h => h.grupo?.estado !== 'Finalizado' && h.estado_inscripcion === 'Cursando');
+                setMetrics({
+                    estudiantes: 0,
+                    docentes: 0,
+                    gruposActivos: cursando.length,
+                    carreras: historial.length, // use carreras to store total history
+                    sedes: 0
+                });
             } else {
-                const [users, grupos, carreras, sedes] = await Promise.all([
-                    adminService.getUsers(),
+                const [usersRes, grupos, carreras, sedes] = await Promise.all([
+                    adminService.getUsers(0, 1000), // Usar un límite alto para métricas
                     adminService.getGrupos(),
                     adminService.getCarreras(),
                     adminService.getSedes()
                 ]);
+
+                const users = usersRes.items || [];
 
                 let studentCount = 0;
                 let teacherCount = 0;
@@ -167,6 +181,50 @@ export default function DashboardInicio({ roleName }) {
                             </div>
                             <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
                                 Recuerda registrar la asistencia y las calificaciones de tus estudiantes a tiempo.
+                            </p>
+                        </div>
+                    </div>
+                </>
+            )}
+
+            {roleName === 'Estudiante' && (
+                <>
+                    <div className="glass-panel" style={{ padding: '1.5rem', backgroundColor: 'var(--surface)', borderLeft: '4px solid #3b82f6' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div>
+                                <h3 style={{ fontSize: '1rem', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Materias Cursando</h3>
+                                <div style={{ fontSize: '2rem', fontWeight: '700', color: 'var(--text-main)' }}>
+                                    {loading ? '...' : metrics.gruposActivos}
+                                </div>
+                            </div>
+                            <BookOpen size={40} color="#bfdbfe" style={{ opacity: 0.5 }} />
+                        </div>
+                    </div>
+
+                    <div className="glass-panel" style={{ padding: '1.5rem', backgroundColor: 'var(--surface)', borderLeft: '4px solid #10b981' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                            <div>
+                                <h3 style={{ fontSize: '1rem', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>Total Historial</h3>
+                                <div style={{ fontSize: '2rem', fontWeight: '700', color: 'var(--text-main)' }}>
+                                    {loading ? '...' : metrics.carreras}
+                                </div>
+                            </div>
+                            <GraduationCap size={40} color="#a7f3d0" style={{ opacity: 0.5 }} />
+                        </div>
+                    </div>
+
+                    <div className="glass-panel" style={{ padding: '1.5rem', backgroundColor: 'var(--surface)', gridColumn: '1 / -1' }}>
+                        <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>Próximas Actividades</h3>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '2rem' }}>
+                            <div style={{ padding: '1rem', background: 'var(--primary-light)', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                                <Calendar size={24} color="var(--primary)" />
+                                <div>
+                                    <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Semanal</div>
+                                    <div style={{ fontWeight: '700', color: 'var(--text-main)' }}>Revisa tu horario de clases</div>
+                                </div>
+                            </div>
+                            <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>
+                                Te deseamos el mejor de los éxitos en tu avance académico.
                             </p>
                         </div>
                     </div>

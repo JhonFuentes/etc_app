@@ -76,7 +76,8 @@ CREATE TABLE grupos (
     codigo_cohorte VARCHAR(50),
     modulo_id INT NOT NULL REFERENCES modulos(id) ON DELETE RESTRICT,
     cupo_maximo INT NOT NULL DEFAULT 30,
-    estado VARCHAR(20) DEFAULT 'Activo' CHECK (estado IN ('Activo', 'Planeado', 'En Curso', 'Finalizado', 'Cancelado'))
+    estado VARCHAR(20) DEFAULT 'Activo' CHECK (estado IN ('Activo', 'Planeado', 'En Curso', 'Finalizado', 'Cancelado')),
+    comentario_avance TEXT
 );
 
 CREATE TABLE aulas (
@@ -164,7 +165,7 @@ CREATE TABLE calificaciones (
     id SERIAL PRIMARY KEY,
     estudiante_grupo_id INT REFERENCES estudiante_grupo(id) ON DELETE CASCADE,
     esquema_id INT REFERENCES esquema_evaluacion(id) ON DELETE CASCADE,
-    nota DECIMAL(4,2) NOT NULL CHECK (nota >= 0 AND nota <= 5),
+    nota DECIMAL(5,2) NOT NULL CHECK (nota >= 0 AND nota <= 100),
     observaciones TEXT,
     estado VARCHAR(20) DEFAULT 'Vigente' CHECK (estado IN ('Vigente', 'Anulada')),
     UNIQUE(estudiante_grupo_id, esquema_id)
@@ -173,8 +174,8 @@ CREATE TABLE calificaciones (
 CREATE TABLE auditoria_notas (
     id SERIAL PRIMARY KEY,
     calificacion_id INT REFERENCES calificaciones(id) ON DELETE CASCADE,
-    nota_anterior DECIMAL(4,2),
-    nota_nueva DECIMAL(4,2) NOT NULL,
+    nota_anterior DECIMAL(5,2),
+    nota_nueva DECIMAL(5,2) NOT NULL,
     usuario_id INT REFERENCES usuarios(id) ON DELETE RESTRICT, 
     fecha_cambio TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     motivo TEXT
@@ -192,7 +193,7 @@ CREATE TABLE historial_academico (
     id SERIAL PRIMARY KEY,
     estudiante_id INT REFERENCES personas(id) ON DELETE CASCADE,
     materia_id INT REFERENCES materias(id) ON DELETE CASCADE,
-    nota_final DECIMAL(4,2),
+    nota_final DECIMAL(5,2),
     estado VARCHAR(20) NOT NULL CHECK (estado IN ('Aprobada', 'Reprobada', 'Homologada', 'Anulada')), 
     fecha_registro DATE DEFAULT CURRENT_DATE,
     observacion TEXT

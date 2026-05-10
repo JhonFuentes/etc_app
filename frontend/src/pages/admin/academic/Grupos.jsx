@@ -37,18 +37,18 @@ export default function Grupos() {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const [gData, mData, modData, aData, pData] = await Promise.all([
+            const [gData, mData, modData, aData, uRes] = await Promise.all([
                 adminService.getGrupos(),
                 adminService.getMaterias(),
                 adminService.getModulos(),
                 adminService.getAulas(),
-                adminService.getUsers()
+                adminService.getUsers(0, 1000) // Límite alto para selects de asignación
             ]);
             setGrupos(gData);
             setMaterias(mData);
             setModulos(modData);
             setAulas(aData);
-            setUsuarios(pData);
+            setUsuarios(uRes.items || []);
         } catch (error) {
             console.error('Error fetching data:', error);
         } finally {

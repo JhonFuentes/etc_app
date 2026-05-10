@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { adminService } from '../../services/admin.service';
-import { Users, Shield, UserPlus, Search, Mail, Phone, BadgeCheck, MoreHorizontal } from 'lucide-react';
+import { Users, Shield, UserPlus, Search, Mail, Phone, BadgeCheck, MoreHorizontal, FileSpreadsheet, Download } from 'lucide-react';
 import ActionMenu from '../../components/common/ActionMenu';
+import * as XLSX from 'xlsx';
 
 export default function UsuariosRoles() {
     const [users, setUsers] = useState([]);
@@ -9,6 +10,9 @@ export default function UsuariosRoles() {
     const [personas, setPersonas] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
+    const [page, setPage] = useState(1);
+    const [limit, setLimit] = useState(12);
+    const [total, setTotal] = useState(0);
     const [showModal, setShowModal] = useState(false);
     const [showRolesModal, setShowRolesModal] = useState(false);
     const [newPersona, setNewPersona] = useState({
@@ -32,14 +36,16 @@ export default function UsuariosRoles() {
     const fetchData = async () => {
         setLoading(true);
         try {
-            const [usersData, rolesData, personasData] = await Promise.all([
-                adminService.getUsers(),
+            const skip = (page - 1) * limit;
+            const [usersRes, rolesData, personasData] = await Promise.all([
+                adminService.getUsers(skip, limit),
                 adminService.getRoles(),
                 adminService.getPersonas()
             ]);
-            setUsers(usersData);
-            setRoles(rolesData);
-            setPersonas(personasData);
+            setUsers(usersRes.items || []);
+            setTotal(usersRes.total || 0);
+            setRoles(rolesData || []);
+            setPersonas(personasData || []);
         } catch (error) {
             console.error('Error fetching users:', error);
         } finally {
@@ -49,7 +55,7 @@ export default function UsuariosRoles() {
 
     useEffect(() => {
         fetchData();
-    }, []);
+    }, [page, limit]);
 
     const handleSavePersona = async (e) => {
         e.preventDefault();
@@ -103,7 +109,11 @@ export default function UsuariosRoles() {
         if (!window.confirm('¿Está seguro de eliminar este usuario?')) return;
         try {
             await adminService.deleteUser(userId);
-            fetchData();
+            if (users.length === 1 && page > 1) {
+                setPage(page - 1);
+            } else {
+                fetchData();
+            }
         } catch (error) {
             alert('Error al eliminar usuario: ' + error.message);
         }
@@ -117,6 +127,70 @@ export default function UsuariosRoles() {
         } catch (error) {
             alert('Error al cambiar estado: ' + error.message);
         }
+    };
+
+    const handleDownloadTemplate = () => {
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.json_to_sheet([{
+            nombres: "Juan",
+            apellido_paterno: "Perez",
+            apellido_materno: "Silva",
+            cedula_identidad: "12345678",
+            correo: "juan@example.com",
+            telefono_1: "70012345",
+            telefono_2: "",
+            username: "jperez123",
+            password: "mipasswordseguro",
+            rol: "Estudiante"
+        }]);
+        XLSX.utils.book_append_sheet(wb, ws, "Usuarios");
+        XLSX.writeFile(wb, "Plantilla_Usuarios.xlsx");
+    };
+
+    const handleFileUpload = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        setLoading(true);
+        const reader = new FileReader();
+        reader.onload = async (evt) => {
+            try {
+                const bstr = evt.target.result;
+                const wb = XLSX.read(bstr, { type: 'binary' });
+                const wsname = wb.SheetNames[0];
+                const ws = wb.Sheets[wsname];
+                const data = XLSX.utils.sheet_to_json(ws);
+                
+                if (data.length === 0) {
+                    alert("El archivo está vacío");
+                    return;
+                }
+
+                // Add create_user flag to all rows so that backend autogenerates User for Persona
+                // Also ensure numbers from Excel are treated as strings
+                const formattedData = data.map(row => ({
+                    ...row,
+                    cedula_identidad: row.cedula_identidad ? String(row.cedula_identidad) : '',
+                    telefono_1: row.telefono_1 ? String(row.telefono_1) : '',
+                    telefono_2: row.telefono_2 ? String(row.telefono_2) : '',
+                    create_user: true
+                }));
+
+                const result = await adminService.createPersonasBulk(formattedData);
+                let msj = `Importación completada:\n✅ Creados: ${result.creados}\n⚠️ Omitidos (Duplicados): ${result.omitidos}`;
+                if (result.detalles && result.detalles.length > 0) {
+                    msj += `\n\nDetalles:\n${result.detalles.slice(0,5).join('\n')}${result.detalles.length > 5 ? '\n...' : ''}`;
+                }
+                alert(msj);
+                fetchData();
+            } catch (error) {
+                alert("Error procesando Excel: " + error.message);
+            } finally {
+                setLoading(false);
+                e.target.value = ''; // Reset
+            }
+        };
+        reader.readAsBinaryString(file);
     };
 
     const filteredUsers = users.filter(user => 
@@ -133,6 +207,13 @@ export default function UsuariosRoles() {
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Control de personal, roles y permisos del sistema</p>
                 </div>
                 <div style={{ display: 'flex', gap: '0.75rem' }}>
+                    <button className="btn" onClick={handleDownloadTemplate} style={{ background: '#fff', border: '1px solid #e2e8f0', color: 'var(--text-main)' }} title="Descargar Plantilla">
+                        <Download size={18} /> Plantilla
+                    </button>
+                    <label className="btn" style={{ background: '#fff', border: '1px solid #e2e8f0', color: 'var(--text-main)', cursor: 'pointer', margin: 0 }} title="Importar Excel">
+                        <FileSpreadsheet size={18} /> Importar
+                        <input type="file" accept=".xlsx, .xls" onChange={handleFileUpload} style={{ display: 'none' }} />
+                    </label>
                     <button className="btn" onClick={() => setShowRolesModal(true)} style={{ background: '#fff', border: '1px solid #e2e8f0', color: 'var(--text-main)' }}>
                         <Shield size={18} /> Ver Roles
                     </button>
@@ -446,6 +527,41 @@ export default function UsuariosRoles() {
                     </div>
                 ))}
             </div>
+
+            {/* Pagination Controls */}
+            {!loading && total > limit && (
+                <div style={{ 
+                    display: 'flex', 
+                    justifyContent: 'center', 
+                    alignItems: 'center', 
+                    gap: '1rem', 
+                    marginTop: '2.5rem',
+                    padding: '1rem',
+                    background: 'var(--surface)',
+                    borderRadius: 'var(--radius-md)',
+                    border: '1px solid #e2e8f0'
+                }}>
+                    <button 
+                        className="btn" 
+                        onClick={() => setPage(p => Math.max(1, p - 1))}
+                        disabled={page === 1}
+                        style={{ background: page === 1 ? '#f1f5f9' : '#fff' }}
+                    >
+                        Anterior
+                    </button>
+                    <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)', fontWeight: '600' }}>
+                        Página {page} de {Math.ceil(total / limit)}
+                    </span>
+                    <button 
+                        className="btn" 
+                        onClick={() => setPage(p => p + 1)}
+                        disabled={page * limit >= total}
+                        style={{ background: page * limit >= total ? '#f1f5f9' : '#fff' }}
+                    >
+                        Siguiente
+                    </button>
+                </div>
+            )}
 
             <style>{`
                 @keyframes slideUp {

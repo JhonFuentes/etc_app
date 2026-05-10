@@ -8,7 +8,7 @@ from app.models.user import Usuario
 from app.crud import crud_docente
 from app.schemas.academic import (
     GrupoResponse, GrupoDocenteDetailResponse,
-    EsquemaEvaluacionCreate, EsquemaEvaluacionResponse,
+    EsquemaEvaluacionCreate, EsquemaEvaluacionUpdate, EsquemaEvaluacionResponse,
     CalificacionCreate, CalificacionResponse,
     AsistenciaCreate, AsistenciaResponse
 )
@@ -59,7 +59,38 @@ async def create_esquema(
     current_user: Usuario = Depends(get_current_user)
 ) -> Any:
     """Crea un nuevo corte evaluativo."""
-    return await crud_docente.create_esquema(db, obj_in)
+    try:
+        return await crud_docente.create_esquema(db, obj_in)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@router.put("/esquemas/{esquema_id}", response_model=EsquemaEvaluacionResponse)
+async def update_esquema(
+    esquema_id: int,
+    obj_in: EsquemaEvaluacionUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: Usuario = Depends(get_current_user)
+) -> Any:
+    """Actualiza un corte evaluativo."""
+    try:
+        db_obj = await crud_docente.update_esquema(db, esquema_id, obj_in.model_dump(exclude_unset=True))
+        if not db_obj:
+            raise HTTPException(status_code=404, detail="Corte no encontrado")
+        return db_obj
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+@router.delete("/esquemas/{esquema_id}")
+async def delete_esquema(
+    esquema_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: Usuario = Depends(get_current_user)
+) -> Any:
+    """Elimina un corte evaluativo."""
+    success = await crud_docente.delete_esquema(db, esquema_id)
+    if not success:
+        raise HTTPException(status_code=404, detail="Corte no encontrado")
+    return {"message": "Corte eliminado correctamente"}
 
 @router.post("/calificaciones", response_model=CalificacionResponse)
 async def upsert_calificacion(
@@ -68,7 +99,10 @@ async def upsert_calificacion(
     current_user: Usuario = Depends(get_current_user)
 ) -> Any:
     """Registra o actualiza una nota."""
-    return await crud_docente.upsert_calificacion(db, obj_in)
+    try:
+        return await crud_docente.upsert_calificacion(db, obj_in)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 @router.post("/asistencias", response_model=AsistenciaResponse)
 async def registrar_asistencia(
@@ -78,3 +112,28 @@ async def registrar_asistencia(
 ) -> Any:
     """Registra o actualiza asistencia."""
     return await crud_docente.registrar_asistencia(db, obj_in)
+
+from pydantic import BaseModel
+class AvanceRequest(BaseModel):
+    comentario_avance: str
+
+@router.post("/grupos/{grupo_id}/avanzar")
+async def avanzar_grupo(
+    grupo_id: int,
+    request: AvanceRequest,
+    db: AsyncSession = Depends(get_db),
+    current_user: Usuario = Depends(get_current_user)
+) -> Any:
+    """Cierra el grupo actual y crea el del siguiente nivel."""
+    if not current_user.persona:
+        raise HTTPException(status_code=400, detail="El usuario no tiene una persona asociada")
+    try:
+        nuevo_grupo = await crud_docente.avanzar_grupo(
+            db, 
+            grupo_id=grupo_id, 
+            comentario=request.comentario_avance, 
+            docente_id=current_user.persona.id
+        )
+        return {"message": "Avance realizado con éxito", "nuevo_grupo_id": nuevo_grupo.id}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))

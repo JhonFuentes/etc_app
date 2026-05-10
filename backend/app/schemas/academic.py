@@ -155,6 +155,12 @@ class EsquemaEvaluacionBase(BaseModel):
 class EsquemaEvaluacionCreate(EsquemaEvaluacionBase):
     grupo_id: int
 
+class EsquemaEvaluacionUpdate(BaseModel):
+    nombre_corte: Optional[str] = None
+    porcentaje: Optional[float] = None
+    estado: Optional[str] = None
+
+
 class EsquemaEvaluacionResponse(EsquemaEvaluacionBase):
     id: int
     grupo_id: int
@@ -205,3 +211,31 @@ class EstudianteGrupoResponse(BaseModel):
 class GrupoDocenteDetailResponse(GrupoResponse):
     esquemas: List[EsquemaEvaluacionResponse] = []
     estudiantes_detalle: List[EstudianteGrupoResponse] = []
+
+class MateriaBasicResponse(MateriaBase):
+    id: int
+    class Config:
+        from_attributes = True
+
+class GrupoEstudianteResponse(GrupoBase):
+    id: int
+    modulo_id: int
+    modulo: Optional[ModuloResponse] = None
+    materias: List[MateriaBasicResponse] = []
+    horarios: List[HorarioResponse] = []
+    aulas: List[AulaResponse] = []
+    docentes: List[PersonaResponse] = []
+    esquemas: List[EsquemaEvaluacionResponse] = []
+    
+    class Config:
+        from_attributes = True
+
+class MiHistorialResponse(BaseModel):
+    id: int
+    estado_inscripcion: str
+    grupo: Optional[GrupoEstudianteResponse] = None
+    calificaciones: List[CalificacionResponse] = []
+    asistencias: List[AsistenciaResponse] = []
+
+    class Config:
+        from_attributes = True

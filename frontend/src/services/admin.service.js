@@ -8,15 +8,17 @@ const getHeaders = () => {
     };
 };
 
+import { request } from './api';
+
 export const adminService = {
+    // Usuarios
+    getUsers: async (skip = 0, limit = 10) => {
+        return request(`/admin/users?skip=${skip}&limit=${limit}`);
+    },
+
     // Sedes
     getSedes: async () => {
-        const response = await fetch(`${API_URL}/admin/sedes`, { headers: getHeaders() });
-        if (!response.ok) {
-            const err = await response.json().catch(() => ({}));
-            throw new Error(err.detail || 'Error al obtener sedes');
-        }
-        return response.json();
+        return request('/admin/sedes');
     },
     createSede: async (sedeData) => {
         const response = await fetch(`${API_URL}/admin/sedes`, {
@@ -192,21 +194,8 @@ export const adminService = {
     },
 
     // Usuarios y Roles
-    getUsers: async () => {
-        const response = await fetch(`${API_URL}/admin/users`, { headers: getHeaders() });
-        if (!response.ok) {
-            const err = await response.json().catch(() => ({}));
-            throw new Error(err.detail || 'Error al obtener usuarios');
-        }
-        return response.json();
-    },
     getRoles: async () => {
-        const response = await fetch(`${API_URL}/admin/roles`, { headers: getHeaders() });
-        if (!response.ok) {
-            const err = await response.json().catch(() => ({}));
-            throw new Error(err.detail || 'Error al obtener roles');
-        }
-        return response.json();
+        return request('/admin/roles');
     },
     createUserFromPersona: async (personaId, roles) => {
         const response = await fetch(`${API_URL}/admin/users/from-persona`, {
@@ -229,6 +218,18 @@ export const adminService = {
         if (!response.ok) {
             const err = await response.json().catch(() => ({}));
             throw new Error(err.detail || 'Error al crear persona');
+        }
+        return response.json();
+    },
+    createPersonasBulk: async (personasDataArray) => {
+        const response = await fetch(`${API_URL}/admin/personas/bulk`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(personasDataArray)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al crear usuarios en lote');
         }
         return response.json();
     },
@@ -256,12 +257,7 @@ export const adminService = {
         return response.json();
     },
     getPersonas: async () => {
-        const response = await fetch(`${API_URL}/admin/personas`, { headers: getHeaders() });
-        if (!response.ok) {
-            const err = await response.json().catch(() => ({}));
-            throw new Error(err.detail || 'Error al obtener personas');
-        }
-        return response.json();
+        return request('/admin/personas');
     },
     updateUser: async (userId, userData) => {
         const response = await fetch(`${API_URL}/admin/users/${userId}`, {

@@ -7,6 +7,114 @@ from app.models.user import Usuario, Persona, UsuarioPersona, Rol, UsuarioRol
 from app.schemas.user import UsuarioCreate, PersonaCreate, UsuarioUpdate, UsuarioCreateFromPersona, PersonaUpdate
 from app.core.security import get_password_hash
 
+async def create_personas_bulk(db: AsyncSession, personas_in: List[PersonaCreate]) -> dict:
+    creados = 0
+    omitidos = 0
+    errores = []
+
+    # Buscamos el rol estudiante por defecto una sola vez
+    query_rol = select(Rol).where(Rol.nombre == "Estudiante")
+    result_rol = await db.execute(query_rol)
+    estudiante_rol = result_rol.scalar_one_or_none()
+
+    for obj_in_persona in personas_in:
+        # Verificar Cédula
+        query_ci = select(Persona).where(Persona.cedula_identidad == obj_in_persona.cedula_identidad)
+        res_ci = await db.execute(query_ci)
+        if res_ci.scalar_one_or_none():
+            omitidos += 1
+            errores.append(f"Cédula {obj_in_persona.cedula_identidad} ya existe.")
+            continue
+
+        # Verificar Correo
+        query_email = select(Persona).where(Persona.correo == obj_in_persona.correo)
+        res_email = await db.execute(query_email)
+        if res_email.scalar_one_or_none():
+            omitidos += 1
+            errores.append(f"Correo {obj_in_persona.correo} ya existe.")
+            continue
+
+        # 2. Crear Persona
+        db_persona = Persona(
+            nombres=obj_in_persona.nombres,
+            apellido_paterno=obj_in_persona.apellido_paterno,
+            apellido_materno=obj_in_persona.apellido_materno,
+            cedula_identidad=obj_in_persona.cedula_identidad,
+            correo=obj_in_persona.correo,
+            telefono_1=obj_in_persona.telefono_1,
+            telefono_2=obj_in_persona.telefono_2
+        )
+        db.add(db_persona)
+        await db.flush() # Guardamos temporalmente para generar su ID
+
+        # 3. Autogenerar el username y verificar disponibilidad
+        if getattr(obj_in_persona, 'username', None):
+            username_generado = str(obj_in_persona.username).strip()
+        else:
+            first_name_char = db_persona.nombres[0].lower() if db_persona.nombres else ''
+            first_last_char = db_persona.apellido_paterno[0].lower() if db_persona.apellido_paterno else ''
+            username_generado = f"{first_name_char}{first_last_char}{db_persona.cedula_identidad}".replace(" ", "")
+        
+        query_user = select(Usuario).where(Usuario.username == username_generado)
+        res_user = await db.execute(query_user)
+        if res_user.scalar_one_or_none():
+            username_generado += "x"
+
+        # Contraseña por defecto o proporcionada
+        raw_password = getattr(obj_in_persona, 'password', None)
+        if raw_password:
+            password_hash = get_password_hash(str(raw_password))
+        else:
+            password_hash = get_password_hash(str(db_persona.cedula_identidad))
+
+        db_user = Usuario(
+            username=username_generado,
+            password_hash=password_hash,
+            debe_cambiar_password=True,
+            estado="Activo"
+        )
+        db.add(db_user)
+        await db.flush()
+
+        # Vincular Persona y Usuario
+        db_usuario_persona = UsuarioPersona(
+            usuario_id=db_user.id,
+            persona_id=db_persona.id
+        )
+        db.add(db_usuario_persona)
+
+        # Asignar Roles
+        roles = getattr(obj_in_persona, 'roles', None)
+        rol_excel = getattr(obj_in_persona, 'rol', None)
+        
+        if rol_excel:
+            query_rol_excel = select(Rol).where(Rol.nombre.ilike(str(rol_excel).strip()))
+            result_rol_excel = await db.execute(query_rol_excel)
+            encontrado = result_rol_excel.scalar_one_or_none()
+            if encontrado:
+                db.add(UsuarioRol(usuario_id=db_user.id, rol_id=encontrado.id))
+            else:
+                if estudiante_rol:
+                    db.add(UsuarioRol(usuario_id=db_user.id, rol_id=estudiante_rol.id))
+        elif roles:
+            for rol_id in roles:
+                db_usuario_rol = UsuarioRol(
+                    usuario_id=db_user.id,
+                    rol_id=rol_id
+                )
+                db.add(db_usuario_rol)
+        else:
+            if estudiante_rol:
+                db_usuario_rol = UsuarioRol(
+                    usuario_id=db_user.id,
+                    rol_id=estudiante_rol.id
+                )
+                db.add(db_usuario_rol)
+        creados += 1
+
+    await db.commit()
+    return {"creados": creados, "omitidos": omitidos, "detalles": errores}
+
 async def get_user_by_username(db: AsyncSession, username: str) -> Usuario:
     # Usamos selectinload para traer proactivamente las relaciones de roles y la persona vinculada en un solo query (evita N+1 problem)
     query = select(Usuario).options(
@@ -17,11 +125,17 @@ async def get_user_by_username(db: AsyncSession, username: str) -> Usuario:
     result = await db.execute(query)
     return result.scalar_one_or_none()
 
-async def get_users(db: AsyncSession) -> List[Usuario]:
+from sqlalchemy import func
+
+async def get_users_count(db: AsyncSession) -> int:
+    result = await db.execute(select(func.count(Usuario.id)))
+    return result.scalar() or 0
+
+async def get_users(db: AsyncSession, skip: int = 0, limit: int = 100) -> List[Usuario]:
     query = select(Usuario).options(
         selectinload(Usuario.roles),
         selectinload(Usuario.usuario_persona).selectinload(UsuarioPersona.persona)
-    )
+    ).offset(skip).limit(limit)
     result = await db.execute(query)
     return result.scalars().all()
 

@@ -23,6 +23,9 @@ class PersonaBase(BaseModel):
 class PersonaCreate(PersonaBase):
     create_user: bool = False
     roles: Optional[List[int]] = None
+    rol: Optional[str] = None
+    username: Optional[str] = None
+    password: Optional[str] = None
 
 class PersonaUpdate(BaseModel):
     nombres: Optional[str] = None
@@ -68,9 +71,12 @@ class UsuarioResponse(UsuarioBase):
     class Config:
         from_attributes = True
 
-# Este schema se usa cuando queremos responder con datos del usuario e incluir su información personal (Persona)
 class UsuarioCompletoResponse(UsuarioResponse):
     persona: Optional[PersonaResponse] = None
+
+class UsuariosPaginatedResponse(BaseModel):
+    items: List[UsuarioCompletoResponse]
+    total: int
 
 # -------- TOKENS --------
 class Token(BaseModel):

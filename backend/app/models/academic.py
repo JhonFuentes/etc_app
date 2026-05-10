@@ -89,6 +89,7 @@ class Grupo(Base):
     modulo_id = Column(Integer, ForeignKey("modulos.id", ondelete="CASCADE"), nullable=False)
     cupo_maximo = Column(Integer, default=30)
     estado = Column(String(20), default="Activo")
+    comentario_avance = Column(String, nullable=True)
     
     modulo = relationship("Modulo", back_populates="grupos")
     materias = relationship("Materia", secondary=grupo_materia, back_populates="grupos")
@@ -144,7 +145,7 @@ class Calificacion(Base):
     id = Column(Integer, primary_key=True, index=True)
     estudiante_grupo_id = Column(Integer, ForeignKey("estudiante_grupo.id", ondelete="CASCADE"), nullable=False)
     esquema_id = Column(Integer, ForeignKey("esquema_evaluacion.id", ondelete="CASCADE"), nullable=False)
-    nota = Column(DECIMAL(4, 2), nullable=False)
+    nota = Column(DECIMAL(5, 2), nullable=False)
     observaciones = Column(String, nullable=True)
     estado = Column(String(20), default="Vigente")
 

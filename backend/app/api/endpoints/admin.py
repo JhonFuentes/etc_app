@@ -12,7 +12,7 @@ from app.schemas.academic import (
     MateriaResponse, MateriaCreate, MateriaUpdate,
     GrupoResponse, GrupoCreate, GrupoUpdate
 )
-from app.schemas.user import UsuarioCompletoResponse, RolResponse, PersonaCreate, UsuarioCreate, PersonaResponse, UsuarioUpdate, UsuarioCreateFromPersona, PersonaUpdate
+from app.schemas.user import UsuarioCompletoResponse, UsuariosPaginatedResponse, RolResponse, PersonaCreate, UsuarioCreate, PersonaResponse, UsuarioUpdate, UsuarioCreateFromPersona, PersonaUpdate
 from app.crud import crud_infrastructure, crud_academic, crud_user
 
 import psutil
@@ -46,12 +46,16 @@ async def get_system_health(admin: Any = Depends(get_current_admin)) -> Any:
 
 # -------- USERS & ROLES --------
 
-@router.get("/users", response_model=List[UsuarioCompletoResponse])
+@router.get("/users", response_model=UsuariosPaginatedResponse)
 async def read_users(
+    skip: int = 0,
+    limit: int = 10,
     db: AsyncSession = Depends(get_db),
     admin: Any = Depends(get_current_admin)
 ) -> Any:
-    return await crud_user.get_users(db)
+    users = await crud_user.get_users(db, skip=skip, limit=limit)
+    total = await crud_user.get_users_count(db)
+    return {"items": users, "total": total}
 
 @router.get("/roles", response_model=List[RolResponse])
 async def read_roles(
@@ -89,7 +93,17 @@ async def create_user_from_persona(
         raise HTTPException(status_code=400, detail="Persona not found or already has user")
     return user
 
-@router.post("/personas", response_model=Any)
+from typing import Union
+
+@router.post("/personas/bulk")
+async def create_personas_bulk_endpoint(
+    personas_in: List[PersonaCreate],
+    db: AsyncSession = Depends(get_db),
+    admin: Any = Depends(get_current_admin)
+) -> Any:
+    return await crud_user.create_personas_bulk(db, personas_in=personas_in)
+
+@router.post("/personas", response_model=Union[UsuarioCompletoResponse, PersonaResponse])
 async def create_persona(
     *,
     db: AsyncSession = Depends(get_db),

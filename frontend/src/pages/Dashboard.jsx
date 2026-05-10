@@ -11,7 +11,6 @@ import UsuariosRoles from './admin/UsuariosRoles';
 import SedesAulas from './admin/SedesAulas';
 import GlobalConfig from './admin/GlobalConfig';
 import Personas from './admin/Personas';
-import Auditoria from './admin/Auditoria';
 import EstadoSistema from './admin/EstadoSistema';
 import Carreras from './admin/academic/Carreras';
 import Materias from './admin/academic/Materias';
@@ -22,6 +21,15 @@ import DocenteDashboard from './docente/DocenteDashboard';
 import GrupoDetalle from './docente/GrupoDetalle';
 import DocenteHorario from './docente/DocenteHorario';
 import DocenteEstudiantes from './docente/DocenteEstudiantes';
+import DocenteAsistencia from './docente/DocenteAsistencia';
+import DocenteCalificaciones from './docente/DocenteCalificaciones';
+
+// Estudiante Pages
+import EstudianteMaterias from './estudiante/EstudianteMaterias';
+import EstudianteCalificaciones from './estudiante/EstudianteCalificaciones';
+import EstudianteHorario from './estudiante/EstudianteHorario';
+import EstudiantePerfil from './estudiante/EstudiantePerfil';
+import EstudianteHistorial from './estudiante/EstudianteHistorial';
 
 export default function Dashboard() {
     const { user, activeRole } = useAuth();
@@ -67,7 +75,6 @@ export default function Dashboard() {
                     <Route path="admin/materias" element={<Materias />} />
                     <Route path="admin/grupos" element={<Grupos />} />
                     
-                    <Route path="admin/auditoria" element={<Auditoria />} />
                     <Route path="admin/estado" element={<EstadoSistema />} />
                     <Route path="admin/configuracion" element={<GlobalConfig />} />
                     
@@ -77,8 +84,15 @@ export default function Dashboard() {
                     <Route path="docente/grupos/:id" element={<GrupoDetalle />} />
                     <Route path="docente/horario" element={<DocenteHorario />} />
                     <Route path="docente/estudiantes" element={<DocenteEstudiantes />} />
-                    <Route path="docente/asistencia" element={<DocenteDashboard />} /> {/* Redirigir por ahora */}
-                    <Route path="docente/calificaciones" element={<DocenteDashboard />} />
+                    <Route path="docente/asistencia" element={<DocenteAsistencia />} />
+                    <Route path="docente/calificaciones" element={<DocenteCalificaciones />} />
+
+                    {/* Estudiante Specific Routes */}
+                    <Route path="estudiante/perfil" element={<EstudiantePerfil />} />
+                    <Route path="estudiante/horario" element={<EstudianteHorario />} />
+                    <Route path="estudiante/materias" element={<EstudianteMaterias />} />
+                    <Route path="estudiante/calificaciones" element={<EstudianteCalificaciones />} />
+                    <Route path="estudiante/historial" element={<EstudianteHistorial />} />
 
                     <Route path="*" element={
                         <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', backgroundColor: 'var(--surface)' }}>

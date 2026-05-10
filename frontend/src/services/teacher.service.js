@@ -1,59 +1,56 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
-
-const getHeaders = () => {
-    const token = localStorage.getItem('token');
-    return {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${token}`
-    };
-};
+import { request } from './api';
 
 export const teacherService = {
     getMisGrupos: async () => {
-        const response = await fetch(`${API_URL}/docente/grupos`, { headers: getHeaders() });
-        if (!response.ok) throw new Error('Error al obtener grupos');
-        return response.json();
+        return request('/docente/grupos');
     },
 
     getGrupoDetail: async (grupoId) => {
-        const response = await fetch(`${API_URL}/docente/grupos/${grupoId}`, { headers: getHeaders() });
-        if (!response.ok) throw new Error('Error al obtener detalle del grupo');
-        return response.json();
+        return request(`/docente/grupos/${grupoId}`);
     },
 
     getMisEstudiantes: async () => {
-        const response = await fetch(`${API_URL}/docente/estudiantes`, { headers: getHeaders() });
-        if (!response.ok) throw new Error('Error al obtener lista de estudiantes');
-        return response.json();
+        return request('/docente/estudiantes');
     },
 
     createEsquema: async (data) => {
-        const response = await fetch(`${API_URL}/docente/esquemas`, {
+        return request('/docente/esquemas', {
             method: 'POST',
-            headers: getHeaders(),
             body: JSON.stringify(data)
         });
-        if (!response.ok) throw new Error('Error al crear esquema');
-        return response.json();
+    },
+
+    updateEsquema: async (id, data) => {
+        return request(`/docente/esquemas/${id}`, {
+            method: 'PUT',
+            body: JSON.stringify(data)
+        });
+    },
+
+    deleteEsquema: async (id) => {
+        return request(`/docente/esquemas/${id}`, {
+            method: 'DELETE'
+        });
     },
 
     registrarNota: async (data) => {
-        const response = await fetch(`${API_URL}/docente/calificaciones`, {
+        return request('/docente/calificaciones', {
             method: 'POST',
-            headers: getHeaders(),
             body: JSON.stringify(data)
         });
-        if (!response.ok) throw new Error('Error al registrar nota');
-        return response.json();
     },
 
     registrarAsistencia: async (data) => {
-        const response = await fetch(`${API_URL}/docente/asistencias`, {
+        return request('/docente/asistencias', {
             method: 'POST',
-            headers: getHeaders(),
             body: JSON.stringify(data)
         });
-        if (!response.ok) throw new Error('Error al registrar asistencia');
-        return response.json();
+    },
+
+    avanzarGrupo: async (grupoId, data) => {
+        return request(`/docente/grupos/${grupoId}/avanzar`, {
+            method: 'POST',
+            body: JSON.stringify(data)
+        });
     }
 };
