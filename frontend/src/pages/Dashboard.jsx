@@ -15,6 +15,8 @@ import EstadoSistema from './admin/EstadoSistema';
 import Carreras from './admin/academic/Carreras';
 import Materias from './admin/academic/Materias';
 import Grupos from './admin/academic/Grupos';
+import PracticasAdmin from './admin/PracticasAdmin';
+import MallaCurricular from './admin/academic/MallaCurricular';
 
 // Docente Pages
 import DocenteDashboard from './docente/DocenteDashboard';
@@ -30,9 +32,10 @@ import EstudianteCalificaciones from './estudiante/EstudianteCalificaciones';
 import EstudianteHorario from './estudiante/EstudianteHorario';
 import EstudiantePerfil from './estudiante/EstudiantePerfil';
 import EstudianteHistorial from './estudiante/EstudianteHistorial';
+import PracticasEstudiante from './estudiante/PracticasEstudiante';
 
 export default function Dashboard() {
-    const { user, activeRole } = useAuth();
+    const { user, activeRole, carreras, activeCarrera, selectCarrera } = useAuth();
 
     if (!user) return null;
     
@@ -57,6 +60,35 @@ export default function Dashboard() {
                         </h1>
                     </div>
                     <div style={{ textAlign: 'right', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                        {activeRole?.nombre === 'Estudiante' && carreras.length > 1 && (
+                            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginRight: '1rem' }}>
+                                <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: '600' }}>Carrera Activa:</span>
+                                <select 
+                                    value={activeCarrera?.id || ''}
+                                    onChange={(e) => {
+                                        const selected = carreras.find(c => c.id === parseInt(e.target.value));
+                                        if (selected) selectCarrera(selected);
+                                    }}
+                                    className="text-input"
+                                    style={{ 
+                                        padding: '0.4rem 2rem 0.4rem 0.8rem', 
+                                        fontSize: '0.85rem', 
+                                        borderRadius: 'var(--radius-md)', 
+                                        border: '1px solid var(--border-color)',
+                                        backgroundColor: 'var(--surface)',
+                                        color: 'var(--text-main)',
+                                        cursor: 'pointer',
+                                        width: 'auto',
+                                        margin: 0,
+                                        fontWeight: '700'
+                                    }}
+                                >
+                                    {carreras.map(c => (
+                                        <option key={c.id} value={c.id}>{c.nombre}</option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
                         <span className="tag-badge">{roleName}</span>
                         <ThemeToggle />
                     </div>
@@ -74,6 +106,8 @@ export default function Dashboard() {
                     <Route path="admin/carreras" element={<Carreras />} />
                     <Route path="admin/materias" element={<Materias />} />
                     <Route path="admin/grupos" element={<Grupos />} />
+                    <Route path="admin/practicas" element={<PracticasAdmin />} />
+                    <Route path="admin/malla" element={<MallaCurricular />} />
                     
                     <Route path="admin/estado" element={<EstadoSistema />} />
                     <Route path="admin/configuracion" element={<GlobalConfig />} />
@@ -93,6 +127,7 @@ export default function Dashboard() {
                     <Route path="estudiante/materias" element={<EstudianteMaterias />} />
                     <Route path="estudiante/calificaciones" element={<EstudianteCalificaciones />} />
                     <Route path="estudiante/historial" element={<EstudianteHistorial />} />
+                    <Route path="estudiante/practicas" element={<PracticasEstudiante />} />
 
                     <Route path="*" element={
                         <div className="glass-panel" style={{ padding: '3rem', textAlign: 'center', backgroundColor: 'var(--surface)' }}>

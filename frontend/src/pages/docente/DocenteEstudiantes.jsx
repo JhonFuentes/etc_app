@@ -80,7 +80,7 @@ export default function DocenteEstudiantes() {
                             </div>
                         </div>
 
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', borderTop: '1px solid #f1f5f9', paddingTop: '1rem' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', borderTop: '1px solid var(--bg-secondary)', paddingTop: '1rem' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
                                 <Mail size={16} /> {est.correo || 'Sin correo'}
                             </div>
@@ -94,7 +94,7 @@ export default function DocenteEstudiantes() {
                                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
                                         {est.grupos.map(g => (
                                             <span key={g.id} style={{ 
-                                                background: '#f1f5f9', 
+                                                background: 'var(--bg-secondary)', 
                                                 padding: '0.2rem 0.6rem', 
                                                 borderRadius: '10px', 
                                                 fontSize: '0.75rem',

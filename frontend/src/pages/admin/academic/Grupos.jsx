@@ -1,9 +1,12 @@
 import { useState, useEffect } from 'react';
 import { adminService } from '../../../services/admin.service';
-import { Users, Plus, Search, MapPin, Calendar, BookOpen, UserCheck, ArrowRight, MoreHorizontal } from 'lucide-react';
+import { Users, Plus, Search, MapPin, Calendar, BookOpen, UserCheck, ArrowRight, MoreHorizontal, Eye } from 'lucide-react';
 import ActionMenu from '../../../components/common/ActionMenu';
+import { useAuth } from '../../../hooks/useAuth';
 
 export default function Grupos() {
+    const { activeRole } = useAuth();
+    const isDirector = activeRole?.nombre === 'Director';
     const [grupos, setGrupos] = useState([]);
     const [materias, setMaterias] = useState([]);
     const [modulos, setModulos] = useState([]);
@@ -187,9 +190,11 @@ export default function Grupos() {
                     <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: 'var(--text-main)' }}>Grupos y Oferta Académica</h2>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Gestión de clases, cupos y asignación de recursos</p>
                 </div>
-                <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-                    <Plus size={18} /> Nuevo Grupo
-                </button>
+                {!isDirector && (
+                    <button className="btn btn-primary" onClick={() => setShowModal(true)}>
+                        <Plus size={18} /> Nuevo Grupo
+                    </button>
+                )}
             </div>
 
             {/* Modal Nuevo Grupo */}
@@ -268,7 +273,7 @@ export default function Grupos() {
                                 </div>
                             </div>
 
-                            <div style={{ marginTop: '1.5rem', borderTop: '1px solid #f1f5f9', paddingTop: '1rem' }}>
+                            <div style={{ marginTop: '1.5rem', borderTop: '1px solid var(--bg-secondary)', paddingTop: '1rem' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                                     <h4 style={{ fontSize: '1rem', fontWeight: '600' }}>Horarios del Grupo</h4>
                                     <button type="button" className="btn" style={{ fontSize: '0.8rem', padding: '0.25rem 0.5rem' }} 
@@ -310,7 +315,7 @@ export default function Grupos() {
                             </div>
 
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Crear Grupo'}</button>
                             </div>
                         </form>
@@ -381,7 +386,7 @@ export default function Grupos() {
                                 </div>
                             </div>
 
-                            <div style={{ marginTop: '1.5rem', borderTop: '1px solid #f1f5f9', paddingTop: '1rem' }}>
+                            <div style={{ marginTop: '1.5rem', borderTop: '1px solid var(--bg-secondary)', paddingTop: '1rem' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                                     <h4 style={{ fontSize: '1rem', fontWeight: '600' }}>Horarios del Grupo</h4>
                                     <button type="button" className="btn" style={{ fontSize: '0.8rem', padding: '0.25rem 0.5rem' }} 
@@ -426,7 +431,7 @@ export default function Grupos() {
                             </div>
 
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowEditModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowEditModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Guardar Cambios'}</button>
                             </div>
                         </form>
@@ -569,7 +574,7 @@ export default function Grupos() {
                             {selectedGrupo?.docentes?.length > 0 ? (
                                 <ul style={{ listStyle: 'none', padding: 0 }}>
                                     {selectedGrupo.docentes.map(d => (
-                                        <li key={d.id} style={{ padding: '0.5rem', borderBottom: '1px solid #eee' }}>
+                                        <li key={d.id} style={{ padding: '0.5rem', borderBottom: '1px solid var(--border-color)' }}>
                                             {d.nombres} {d.apellido_paterno}
                                         </li>
                                     ))}
@@ -582,7 +587,7 @@ export default function Grupos() {
                             {selectedGrupo?.estudiantes?.length > 0 ? (
                                 <ul style={{ listStyle: 'none', padding: 0 }}>
                                     {selectedGrupo.estudiantes.map(e => (
-                                        <li key={e.id} style={{ padding: '0.5rem', borderBottom: '1px solid #eee' }}>
+                                        <li key={e.id} style={{ padding: '0.5rem', borderBottom: '1px solid var(--border-color)' }}>
                                             {e.nombres} {e.apellido_paterno}
                                         </li>
                                     ))}
@@ -602,25 +607,36 @@ export default function Grupos() {
                             <div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                                     <h3 style={{ fontSize: '1.1rem', fontWeight: '700', color: 'var(--text-main)' }}>{grupo.nombre}</h3>
-                                    {grupo.codigo_cohorte && <span style={{ fontSize: '0.65rem', background: '#e2e8f0', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>{grupo.codigo_cohorte}</span>}
+                                    {grupo.codigo_cohorte && <span style={{ fontSize: '0.65rem', background: 'var(--border-color)', padding: '0.1rem 0.4rem', borderRadius: '4px' }}>{grupo.codigo_cohorte}</span>}
                                 </div>
                                 <div style={{ fontSize: '0.85rem', color: 'var(--primary)', fontWeight: '600' }}>
                                     {grupo.materias?.[0]?.nombre || 'Sin materia asignada'}
                                 </div>
                             </div>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                <div className="tag-badge" style={{ backgroundColor: '#f1f5f9' }}>
+                                <div className="tag-badge" style={{ backgroundColor: 'var(--bg-secondary)' }}>
                                     {grupo.modulo?.nombre}
                                 </div>
-                                <ActionMenu 
-                                    status={grupo.estado}
-                                    onEdit={() => { setSelectedGrupo(grupo); setShowEditModal(true); }}
-                                    onToggleStatus={() => handleToggleStatus(grupo)}
-                                    onDelete={() => handleDeleteGrupo(grupo)}
-                                    customActions={[
-                                        { label: 'Ver Miembros', icon: Users, onClick: () => { setSelectedGrupo(grupo); setShowMembersModal(true); } }
-                                    ]}
-                                />
+                                {!isDirector ? (
+                                    <ActionMenu 
+                                        status={grupo.estado}
+                                        onEdit={() => { setSelectedGrupo(grupo); setShowEditModal(true); }}
+                                        onToggleStatus={() => handleToggleStatus(grupo)}
+                                        onDelete={() => handleDeleteGrupo(grupo)}
+                                        customActions={[
+                                            { label: 'Ver Miembros', icon: Users, onClick: () => { setSelectedGrupo(grupo); setShowMembersModal(true); } }
+                                        ]}
+                                    />
+                                ) : (
+                                    <button 
+                                        className="btn" 
+                                        style={{ background: 'var(--bg-secondary)', padding: '0.5rem', borderRadius: '50%' }}
+                                        title="Ver Miembros"
+                                        onClick={() => { setSelectedGrupo(grupo); setShowMembersModal(true); }}
+                                    >
+                                        <Eye size={18} color="var(--primary)" />
+                                    </button>
+                                )}
                             </div>
                         </div>
 
@@ -637,27 +653,31 @@ export default function Grupos() {
                         </div>
 
                         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-                            <button className="btn" style={{ flex: '1 1 calc(50% - 0.25rem)', fontSize: '0.8rem', background: '#f1f5f9', color: 'var(--text-main)', padding: '0.5rem' }} onClick={() => { setSelectedGrupo(grupo); setShowDocenteModal(true); }}>
-                                <UserCheck size={14} /> Docentes
-                            </button>
-                            <button className="btn" style={{ flex: '1 1 calc(50% - 0.25rem)', fontSize: '0.8rem', background: '#f1f5f9', color: 'var(--text-main)', padding: '0.5rem' }} onClick={() => { setSelectedGrupo(grupo); setShowEstudianteModal(true); }}>
-                                <Users size={14} /> Inscribir
-                            </button>
-                            <button className="btn" style={{ flex: '1 1 calc(50% - 0.25rem)', fontSize: '0.8rem', background: '#f1f5f9', color: 'var(--text-main)', padding: '0.5rem' }} onClick={() => { setSelectedGrupo(grupo); setShowTransferModal(true); }}>
-                                <ArrowRight size={14} /> Traslados
-                            </button>
-                            <button className="btn" style={{ flex: '1 1 calc(50% - 0.25rem)', fontSize: '0.8rem', background: 'var(--primary-light)', color: 'var(--primary-hover)', padding: '0.5rem' }} onClick={async () => {
-                                const targetModulo = prompt('ID del Módulo destino:');
-                                if (targetModulo) {
-                                    try {
-                                        await adminService.createContinuity(grupo.id, targetModulo);
-                                        alert('Continuidad creada con éxito');
-                                        fetchData();
-                                    } catch (e) { alert(e.message); }
-                                }
-                            }}>
-                                <ArrowRight size={14} /> Continuidad
-                            </button>
+                            {!isDirector && (
+                                <>
+                                    <button className="btn" style={{ flex: '1 1 calc(50% - 0.25rem)', fontSize: '0.8rem', background: 'var(--bg-secondary)', color: 'var(--text-main)', padding: '0.5rem' }} onClick={() => { setSelectedGrupo(grupo); setShowDocenteModal(true); }}>
+                                        <UserCheck size={14} /> Docentes
+                                    </button>
+                                    <button className="btn" style={{ flex: '1 1 calc(50% - 0.25rem)', fontSize: '0.8rem', background: 'var(--bg-secondary)', color: 'var(--text-main)', padding: '0.5rem' }} onClick={() => { setSelectedGrupo(grupo); setShowEstudianteModal(true); }}>
+                                        <Users size={14} /> Inscribir
+                                    </button>
+                                    <button className="btn" style={{ flex: '1 1 calc(50% - 0.25rem)', fontSize: '0.8rem', background: 'var(--bg-secondary)', color: 'var(--text-main)', padding: '0.5rem' }} onClick={() => { setSelectedGrupo(grupo); setShowTransferModal(true); }}>
+                                        <ArrowRight size={14} /> Traslados
+                                    </button>
+                                    <button className="btn" style={{ flex: '1 1 calc(50% - 0.25rem)', fontSize: '0.8rem', background: 'var(--primary-light)', color: 'var(--primary-hover)', padding: '0.5rem' }} onClick={async () => {
+                                        const targetModulo = prompt('ID del Módulo destino:');
+                                        if (targetModulo) {
+                                            try {
+                                                await adminService.createContinuity(grupo.id, targetModulo);
+                                                alert('Continuidad creada con éxito');
+                                                fetchData();
+                                            } catch (e) { alert(e.message); }
+                                        }
+                                    }}>
+                                        <ArrowRight size={14} /> Continuidad
+                                    </button>
+                                </>
+                            )}
                         </div>
                     </div>
                 ))}

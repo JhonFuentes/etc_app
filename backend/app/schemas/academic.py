@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 from typing import Optional, List, Any
-from datetime import date, time
+from datetime import date, time, datetime
 from app.schemas.user import PersonaResponse
 from app.schemas.infrastructure import AulaResponse
 
@@ -30,6 +30,11 @@ class CarreraUpdate(BaseModel):
     total_creditos: Optional[int] = None
     estado: Optional[str] = None
 
+class CarreraBasicResponse(CarreraBase):
+    id: int
+    class Config:
+        from_attributes = True
+
 # -------- CARRERA_MATERIA --------
 class CarreraMateriaResponse(BaseModel):
     carrera_id: int
@@ -41,6 +46,7 @@ class CarreraMateriaResponse(BaseModel):
 
 # -------- MATERIAS --------
 class MateriaBase(BaseModel):
+    codigo: Optional[str] = None
     nombre: str
     creditos: int
     estado: Optional[str] = "Activo"
@@ -48,7 +54,15 @@ class MateriaBase(BaseModel):
 class MateriaCreate(MateriaBase):
     pass
 
+class MateriaBulkCreate(BaseModel):
+    codigo: Optional[str] = None
+    nombre: str
+    creditos: int
+    carrera: Optional[str] = None
+    semestre: Optional[int] = None
+
 class MateriaUpdate(BaseModel):
+    codigo: Optional[str] = None
     nombre: Optional[str] = None
     creditos: Optional[int] = None
     estado: Optional[str] = None
@@ -236,6 +250,32 @@ class MiHistorialResponse(BaseModel):
     grupo: Optional[GrupoEstudianteResponse] = None
     calificaciones: List[CalificacionResponse] = []
     asistencias: List[AsistenciaResponse] = []
+
+    class Config:
+        from_attributes = True
+
+# -------- SOLICITUDES DE HORAS --------
+class SolicitudHorasBase(BaseModel):
+    cantidad_horas: int
+    descripcion: Optional[str] = None
+
+class SolicitudHorasCreate(SolicitudHorasBase):
+    pass
+
+class SolicitudHorasUpdate(BaseModel):
+    estado: str # 'Aprobado', 'Rechazado'
+    observaciones_director: Optional[str] = None
+
+class SolicitudHorasResponse(SolicitudHorasBase):
+    id: int
+    estudiante_id: int
+    estado: str
+    fecha_solicitud: Optional[datetime] = None
+    fecha_procesado: Optional[datetime] = None
+    observaciones_director: Optional[str] = None
+    procesado_por: Optional[int] = None
+    estudiante: Optional[PersonaResponse] = None
+    director: Optional[PersonaResponse] = None
 
     class Config:
         from_attributes = True

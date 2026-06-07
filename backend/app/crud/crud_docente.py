@@ -39,16 +39,8 @@ async def get_grupo_detail_for_teacher(db: AsyncSession, grupo_id: int) -> Optio
     if not grupo:
         return None
         
-    # Necesitamos cargar los EstudianteGrupo con sus notas y asistencias
-    # Como Grupo.estudiantes es un relationship secondary, no nos da el id de la inscripción
-    # Vamos a cargar EstudianteGrupo directamente
-    query_est = select(EstudianteGrupo).options(
-        selectinload(EstudianteGrupo.estudiante),
-        selectinload(EstudianteGrupo.calificaciones),
-        selectinload(EstudianteGrupo.asistencias)
-    ).where(EstudianteGrupo.id == grupo_id) # Error aqui, debe ser grupo_id == EstudianteGrupo.grupo_id
-    
-    # Corrigiendo
+    # Cargamos EstudianteGrupo directamente porque Grupo.estudiantes (secondary)
+    # no expone el id de inscripcion ni notas/asistencias
     query_est = select(EstudianteGrupo).options(
         selectinload(EstudianteGrupo.estudiante),
         selectinload(EstudianteGrupo.calificaciones),
@@ -117,7 +109,7 @@ async def create_esquema(db: AsyncSession, obj_in: EsquemaEvaluacionCreate) -> E
     # validate percentage sum
     query = select(EsquemaEvaluacion.porcentaje).where(EsquemaEvaluacion.grupo_id == obj_in.grupo_id)
     result = await db.execute(query)
-    current_total = sum(result.scalars().all() or [0])
+    current_total = float(sum(result.scalars().all() or [0]))
     if current_total + obj_in.porcentaje > 100:
         raise ValueError(f"El porcentaje total no puede exceder 100%. Disponible: {100 - current_total}%")
 
@@ -140,7 +132,7 @@ async def update_esquema(db: AsyncSession, esquema_id: int, obj_in: dict) -> Opt
             EsquemaEvaluacion.id != esquema_id
         )
         result_sum = await db.execute(query_sum)
-        current_total = sum(result_sum.scalars().all() or [0])
+        current_total = float(sum(result_sum.scalars().all() or [0]))
         if current_total + obj_in['porcentaje'] > 100:
             raise ValueError(f"El porcentaje total no puede exceder 100%. Disponible: {100 - current_total}%")
 
@@ -214,13 +206,36 @@ async def registrar_asistencia(db: AsyncSession, obj_in: AsistenciaCreate) -> As
     await db.refresh(db_obj)
     return db_obj
 
-# -------- AVANCE ACADEMICO --------
-async def avanzar_grupo(db: AsyncSession, grupo_id: int, comentario: str, docente_id: int) -> Grupo:
-    """Avanza al grupo al siguiente nivel de la carrera."""
-    from app.models.academic import CarreraMateria, grupo_materia, Materia
+# -------- AVANCE ACADEMICO MANUAL --------
+async def get_opciones_avance(db: AsyncSession, grupo_id: int):
+    from app.models.academic import Modulo, CarreraMateria, Materia
+    query = select(Grupo).options(
+        selectinload(Grupo.materias).selectinload(Materia.carrera_links)
+    ).where(Grupo.id == grupo_id)
+    grupo = (await db.execute(query)).scalar_one_or_none()
+    
+    if not grupo or not grupo.materias or not grupo.materias[0].carrera_links:
+        return {"modulos": [], "materias": []}
+        
+    carrera_id = grupo.materias[0].carrera_links[0].carrera_id
+    
+    # Fetch active modules
+    query_modulos = select(Modulo).where(Modulo.estado == 'Activo')
+    modulos = (await db.execute(query_modulos)).scalars().all()
+    
+    # Fetch subjects in the career
+    query_materias = select(Materia).join(CarreraMateria).where(CarreraMateria.carrera_id == carrera_id).order_by(CarreraMateria.semestre_o_nivel, Materia.nombre)
+    materias = (await db.execute(query_materias)).scalars().all()
+    
+    return {
+        "modulos": [{"id": m.id, "nombre": m.nombre} for m in modulos],
+        "materias": [{"id": mat.id, "nombre": mat.nombre, "creditos": mat.creditos} for mat in materias]
+    }
+
+async def avanzar_grupo_manual(db: AsyncSession, grupo_id: int, comentario: str, docente_id: int, materia_id: int, modulo_id: int, nuevo_nombre: str) -> Grupo:
+    from app.models.academic import grupo_materia, Materia
     # 1. Traer el grupo actual
     query = select(Grupo).options(
-        selectinload(Grupo.materias).selectinload(Materia.carrera_links),
         selectinload(Grupo.estudiantes_rel).selectinload(EstudianteGrupo.calificaciones)
     ).where(Grupo.id == grupo_id)
     result = await db.execute(query)
@@ -229,40 +244,11 @@ async def avanzar_grupo(db: AsyncSession, grupo_id: int, comentario: str, docent
     if not grupo:
         raise ValueError("Grupo no encontrado")
         
-    if not grupo.materias:
-        raise ValueError("El grupo no tiene una materia asignada para avanzar")
-        
-    materia_actual = grupo.materias[0]
-    
-    if not materia_actual.carrera_links:
-        raise ValueError("La materia no está enlazada a una carrera para calcular el avance")
-        
-    carrera_link_actual = materia_actual.carrera_links[0]
-    carrera_id = carrera_link_actual.carrera_id
-    nivel_actual = carrera_link_actual.semestre_o_nivel
-    
-    # 2. Buscar la siguiente materia
-    query_next_mat = select(CarreraMateria).where(
-        CarreraMateria.carrera_id == carrera_id,
-        CarreraMateria.semestre_o_nivel == nivel_actual + 1
-    )
-    res_next_mat = await db.execute(query_next_mat)
-    next_carrera_materia = res_next_mat.scalar_one_or_none()
-    
-    if not next_carrera_materia:
-        # No hay siguiente nivel, solo finalizar
-        grupo.estado = "Finalizado"
-        grupo.comentario_avance = comentario
-        await db.commit()
-        return grupo
-        
-    siguiente_materia_id = next_carrera_materia.materia_id
-    
-    # 3. Crear nuevo Grupo
+    # 2. Crear nuevo Grupo
     nuevo_grupo = Grupo(
-        nombre=grupo.nombre,
+        nombre=nuevo_nombre,
         codigo_cohorte=grupo.codigo_cohorte,
-        modulo_id=grupo.modulo_id, # Se mantiene el modulo por ahora
+        modulo_id=modulo_id, 
         cupo_maximo=grupo.cupo_maximo,
         estado="Activo"
     )
@@ -270,13 +256,13 @@ async def avanzar_grupo(db: AsyncSession, grupo_id: int, comentario: str, docent
     await db.flush() # Para obtener ID
     
     # Enlazar nueva materia
-    await db.execute(grupo_materia.insert().values(grupo_id=nuevo_grupo.id, materia_id=siguiente_materia_id))
+    await db.execute(grupo_materia.insert().values(grupo_id=nuevo_grupo.id, materia_id=materia_id))
     
     # Enlazar al mismo docente
     docente_rel = DocenteGrupo(docente_id=docente_id, grupo_id=nuevo_grupo.id, estado="Activo")
     db.add(docente_rel)
     
-    # 4. Migrar estudiantes aprobados
+    # 3. Migrar estudiantes aprobados
     query_esquemas = select(EsquemaEvaluacion).where(EsquemaEvaluacion.grupo_id == grupo_id)
     res_esquemas = await db.execute(query_esquemas)
     esquemas = res_esquemas.scalars().all()
@@ -298,7 +284,7 @@ async def avanzar_grupo(db: AsyncSession, grupo_id: int, comentario: str, docent
             )
             db.add(nueva_insc)
             
-    # 5. Finalizar grupo viejo
+    # 4. Finalizar grupo viejo
     grupo.estado = "Finalizado"
     grupo.comentario_avance = comentario
     

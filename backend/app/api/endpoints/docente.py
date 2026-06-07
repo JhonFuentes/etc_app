@@ -116,6 +116,18 @@ async def registrar_asistencia(
 from pydantic import BaseModel
 class AvanceRequest(BaseModel):
     comentario_avance: str
+    materia_id: int
+    modulo_id: int
+    nuevo_nombre: str
+
+@router.get("/grupos/{grupo_id}/opciones-avance")
+async def get_opciones_avance(
+    grupo_id: int,
+    db: AsyncSession = Depends(get_db),
+    current_user: Usuario = Depends(get_current_user)
+) -> Any:
+    """Obtiene módulos y materias de la carrera para avanzar el grupo."""
+    return await crud_docente.get_opciones_avance(db, grupo_id)
 
 @router.post("/grupos/{grupo_id}/avanzar")
 async def avanzar_grupo(
@@ -128,11 +140,14 @@ async def avanzar_grupo(
     if not current_user.persona:
         raise HTTPException(status_code=400, detail="El usuario no tiene una persona asociada")
     try:
-        nuevo_grupo = await crud_docente.avanzar_grupo(
+        nuevo_grupo = await crud_docente.avanzar_grupo_manual(
             db, 
             grupo_id=grupo_id, 
             comentario=request.comentario_avance, 
-            docente_id=current_user.persona.id
+            docente_id=current_user.persona.id,
+            materia_id=request.materia_id,
+            modulo_id=request.modulo_id,
+            nuevo_nombre=request.nuevo_nombre
         )
         return {"message": "Avance realizado con éxito", "nuevo_grupo_id": nuevo_grupo.id}
     except ValueError as e:

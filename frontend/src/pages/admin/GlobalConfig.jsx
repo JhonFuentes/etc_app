@@ -125,7 +125,7 @@ export default function GlobalConfig() {
                                 </div>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowPeriodoModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowPeriodoModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Crear Periodo'}</button>
                             </div>
                         </form>
@@ -170,7 +170,7 @@ export default function GlobalConfig() {
                                 </div>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowModuloModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowModuloModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Crear Módulo'}</button>
                             </div>
                         </form>
@@ -201,7 +201,7 @@ export default function GlobalConfig() {
                                 padding: '1.25rem', 
                                 backgroundColor: 'var(--surface)', 
                                 cursor: 'pointer',
-                                borderLeft: selectedPeriodo?.id === periodo.id ? '4px solid var(--primary)' : '1px solid #e2e8f0',
+                                borderLeft: selectedPeriodo?.id === periodo.id ? '4px solid var(--primary)' : '1px solid var(--border-color)',
                                 transition: 'var(--transition)',
                                 transform: selectedPeriodo?.id === periodo.id ? 'translateX(5px)' : 'none',
                                 boxShadow: selectedPeriodo?.id === periodo.id ? 'var(--shadow-md)' : 'none'
@@ -213,7 +213,7 @@ export default function GlobalConfig() {
                             </div>
                             <div style={{ marginTop: '0.75rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <span className="tag-badge" style={{ fontSize: '0.65rem' }}>{periodo.estado}</span>
-                                <ChevronRight size={18} color={selectedPeriodo?.id === periodo.id ? 'var(--primary)' : '#cbd5e1'} />
+                                <ChevronRight size={18} color={selectedPeriodo?.id === periodo.id ? 'var(--primary)' : 'var(--text-muted)'} />
                             </div>
                         </div>
                     ))}
@@ -243,7 +243,7 @@ export default function GlobalConfig() {
                                 ) : modulos.map(modulo => (
                                     <div key={modulo.id} className="glass-panel" style={{ padding: '1.5rem', backgroundColor: 'var(--surface)' }}>
                                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '1rem' }}>
-                                            <div style={{ background: '#f1f5f9', padding: '0.5rem', borderRadius: '8px' }}>
+                                            <div style={{ background: 'var(--bg-secondary)', padding: '0.5rem', borderRadius: '8px' }}>
                                                 <Layers size={18} color="var(--text-main)" />
                                             </div>
                                             <div style={{ fontWeight: '600' }}>{modulo.nombre}</div>
@@ -256,8 +256,8 @@ export default function GlobalConfig() {
                                                 <Clock size={14} /> Fin: {modulo.fecha_fin}
                                             </div>
                                         </div>
-                                        <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
-                                            <span className="tag-badge" style={{ background: '#f1f5f9', color: 'var(--text-muted)' }}>{modulo.estado}</span>
+                                        <div style={{ marginTop: '1rem', paddingTop: '1rem', borderTop: '1px solid var(--bg-secondary)' }}>
+                                            <span className="tag-badge" style={{ background: 'var(--bg-secondary)', color: 'var(--text-muted)' }}>{modulo.estado}</span>
                                         </div>
                                     </div>
                                 ))}

@@ -6,14 +6,15 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 
 export default function EstudianteHistorial() {
-    const { user } = useAuth();
+    const { user, activeCarrera } = useAuth();
     const [historial, setHistorial] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchData = async () => {
+            setLoading(true);
             try {
-                const data = await studentService.getHistorial();
+                const data = await studentService.getHistorial(activeCarrera?.id);
                 setHistorial(data);
             } catch (error) {
                 console.error("Error cargando el historial", error);
@@ -22,7 +23,7 @@ export default function EstudianteHistorial() {
             }
         };
         fetchData();
-    }, []);
+    }, [activeCarrera]);
 
     const calcularDefinitiva = (insc) => {
         let total = 0;
@@ -121,7 +122,7 @@ export default function EstudianteHistorial() {
                                     const definitiva = calcularDefinitiva(insc);
 
                                     return (
-                                        <tr key={insc.id} style={{ borderBottom: idx !== historial.length - 1 ? '1px solid #e2e8f0' : 'none' }}>
+                                        <tr key={insc.id} style={{ borderBottom: idx !== historial.length - 1 ? '1px solid var(--border-color)' : 'none' }}>
                                             <td style={{ padding: '1rem 1.5rem' }}>
                                                 <div style={{ fontWeight: '500', color: 'var(--text-main)' }}>{moduloName}</div>
                                             </td>

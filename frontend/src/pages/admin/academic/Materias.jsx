@@ -1,7 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { adminService } from '../../../services/admin.service';
-import { Book, Plus, Search, Star, BookOpen } from 'lucide-react';
+import { Book, Plus, Search, Star, Upload, Download } from 'lucide-react';
 import ActionMenu from '../../../components/common/ActionMenu';
+import * as XLSX from 'xlsx';
 
 export default function Materias() {
     const [materias, setMaterias] = useState([]);
@@ -11,8 +12,9 @@ export default function Materias() {
     const [showEditModal, setShowEditModal] = useState(false);
     const [selectedMateria, setSelectedMateria] = useState(null);
     const [saving, setSaving] = useState(false);
+    const fileInputRef = useRef(null);
 
-    const [newMateria, setNewMateria] = useState({ nombre: '', creditos: 4 });
+    const [newMateria, setNewMateria] = useState({ codigo: '', nombre: '', creditos: 4 });
 
     const fetchData = async () => {
         setLoading(true);
@@ -34,10 +36,14 @@ export default function Materias() {
         e.preventDefault();
         setSaving(true);
         try {
-            await adminService.createMateria(newMateria);
+            await adminService.createMateria({
+                codigo: newMateria.codigo || null,
+                nombre: newMateria.nombre,
+                creditos: parseInt(newMateria.creditos) || 4
+            });
             alert('Materia creada exitosamente');
             setShowModal(false);
-            setNewMateria({ nombre: '', creditos: 4 });
+            setNewMateria({ codigo: '', nombre: '', creditos: 4 });
             fetchData();
         } catch (error) {
             alert('Error: ' + error.message);
@@ -46,13 +52,66 @@ export default function Materias() {
         }
     };
 
+    const handleDownloadTemplate = () => {
+        const data = [
+            { codigo: "MAT-101", materia: "Matemáticas I", creditos: 4, carrera: "Ingeniería de Sistemas", semestre: 1 },
+            { codigo: "PRG-101", materia: "Programación Básica", creditos: 5, carrera: "Ingeniería de Sistemas", semestre: 1 },
+            { codigo: "BDD-201", materia: "Bases de Datos", creditos: 4, carrera: "Ingeniería de Sistemas", semestre: 3 }
+        ];
+        const ws = XLSX.utils.json_to_sheet(data);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Plantilla Materias");
+        XLSX.writeFile(wb, "plantilla_materias.xlsx");
+    };
+
+    const handleFileUpload = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+            try {
+                setSaving(true);
+                const data = new Uint8Array(event.target.result);
+                const workbook = XLSX.read(data, { type: 'array' });
+                const sheetName = workbook.SheetNames[0];
+                const worksheet = workbook.Sheets[sheetName];
+                const rows = XLSX.utils.sheet_to_json(worksheet);
+
+                const materiasArray = rows.map(row => ({
+                    codigo: row.codigo ? String(row.codigo).trim().substring(0, 7) : null,
+                    nombre: row.materia ? String(row.materia).trim() : '',
+                    creditos: row.creditos ? parseInt(row.creditos) : 4,
+                    carrera: row.carrera ? String(row.carrera).trim() : null,
+                    semestre: row.semestre ? parseInt(row.semestre) : null
+                })).filter(m => m.nombre !== '');
+
+                if (materiasArray.length === 0) {
+                    alert('No se encontraron datos válidos en el archivo.');
+                    return;
+                }
+
+                await adminService.createMateriasBulk(materiasArray);
+                alert(`${materiasArray.length} materias importadas exitosamente.`);
+                fetchData();
+            } catch (error) {
+                alert('Error al importar archivo: ' + error.message);
+            } finally {
+                setSaving(false);
+                if (fileInputRef.current) fileInputRef.current.value = '';
+            }
+        };
+        reader.readAsArrayBuffer(file);
+    };
+
     const handleUpdateMateria = async (e) => {
         e.preventDefault();
         setSaving(true);
         try {
             await adminService.updateMateria(selectedMateria.id, {
+                codigo: selectedMateria.codigo || null,
                 nombre: selectedMateria.nombre,
-                creditos: selectedMateria.creditos
+                creditos: parseInt(selectedMateria.creditos) || 4
             });
             alert('Materia actualizada exitosamente');
             setShowEditModal(false);
@@ -96,9 +155,34 @@ export default function Materias() {
                     <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: 'var(--text-main)' }}>Banco de Materias</h2>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Catálogo general de asignaturas y créditos académicos</p>
                 </div>
-                <button className="btn btn-primary" onClick={() => setShowModal(true)}>
-                    <Plus size={18} /> Nueva Materia
-                </button>
+                <div style={{ display: 'flex', gap: '1rem' }}>
+                    <button 
+                        className="btn" 
+                        onClick={handleDownloadTemplate}
+                        style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border-color)', color: 'var(--primary)', padding: '0.5rem' }}
+                        title="Descargar plantilla de ejemplo"
+                    >
+                        <Download size={18} />
+                    </button>
+                    <input 
+                        type="file" 
+                        accept=".xlsx, .xls" 
+                        style={{ display: 'none' }} 
+                        ref={fileInputRef}
+                        onChange={handleFileUpload}
+                    />
+                    <button 
+                        className="btn" 
+                        onClick={() => fileInputRef.current?.click()}
+                        disabled={saving}
+                        style={{ backgroundColor: 'var(--surface)', border: '1px solid var(--border-color)' }}
+                    >
+                        <Upload size={18} /> {saving ? 'Importando...' : 'Importar Excel'}
+                    </button>
+                    <button className="btn btn-primary" onClick={() => setShowModal(true)}>
+                        <Plus size={18} /> Nueva Materia
+                    </button>
+                </div>
             </div>
 
             {/* Modal Nueva Materia */}
@@ -111,6 +195,14 @@ export default function Materias() {
                     <div className="glass-panel" style={{ width: '90%', maxWidth: '450px', padding: '2rem', backgroundColor: 'var(--surface)' }}>
                         <h3 style={{ marginBottom: '1.5rem', fontSize: '1.25rem', fontWeight: '700' }}>Nueva Materia</h3>
                         <form onSubmit={handleCreateMateria}>
+                            <div className="input-group">
+                                <label className="input-label">Código</label>
+                                <input 
+                                    type="text" className="text-input" placeholder="Ej: MAT-101" maxLength="7"
+                                    value={newMateria.codigo}
+                                    onChange={(e) => setNewMateria({...newMateria, codigo: e.target.value})}
+                                />
+                            </div>
                             <div className="input-group">
                                 <label className="input-label">Nombre de la Asignatura</label>
                                 <input 
@@ -128,7 +220,7 @@ export default function Materias() {
                                 />
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Crear Materia'}</button>
                             </div>
                         </form>
@@ -147,6 +239,14 @@ export default function Materias() {
                         <h3 style={{ marginBottom: '1.5rem', fontSize: '1.25rem', fontWeight: '700' }}>Modificar Materia</h3>
                         <form onSubmit={handleUpdateMateria}>
                             <div className="input-group">
+                                <label className="input-label">Código</label>
+                                <input 
+                                    type="text" className="text-input" maxLength="7"
+                                    value={selectedMateria?.codigo || ''}
+                                    onChange={(e) => setSelectedMateria({...selectedMateria, codigo: e.target.value})}
+                                />
+                            </div>
+                            <div className="input-group">
                                 <label className="input-label">Nombre de la Asignatura</label>
                                 <input 
                                     type="text" className="text-input" required
@@ -163,7 +263,7 @@ export default function Materias() {
                                 />
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowEditModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowEditModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Guardar Cambios'}</button>
                             </div>
                         </form>
@@ -191,12 +291,15 @@ export default function Materias() {
                 ) : filteredMaterias.map(materia => (
                     <div key={materia.id} className="glass-panel" style={{ padding: '1.5rem', backgroundColor: 'var(--surface)', borderLeft: '4px solid var(--primary)' }}>
                         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                            <div style={{ background: '#f1f5f9', padding: '0.5rem', borderRadius: '8px' }}>
+                            <div style={{ background: 'var(--bg-secondary)', padding: '0.5rem', borderRadius: '8px' }}>
                                 <Book size={20} color="var(--text-main)" />
                             </div>
                             <div style={{ flex: 1 }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                                    <h3 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '0.5rem' }}>{materia.nombre}</h3>
+                                    <div>
+                                        <h3 style={{ fontSize: '1rem', fontWeight: '700', marginBottom: '0.25rem' }}>{materia.nombre}</h3>
+                                        {materia.codigo && <div style={{ fontSize: '0.8rem', color: 'var(--primary)', fontWeight: '600', marginBottom: '0.5rem' }}>{materia.codigo}</div>}
+                                    </div>
                                     <ActionMenu 
                                         status={materia.estado}
                                         onEdit={() => { setSelectedMateria(materia); setShowEditModal(true); }}
@@ -213,10 +316,10 @@ export default function Materias() {
                                             {materia.carrera_links.map((link, idx) => (
                                                 <div key={idx} style={{ 
                                                     fontSize: '0.7rem', 
-                                                    background: '#f8fafc', 
+                                                    background: 'var(--bg-color)', 
                                                     padding: '4px 8px', 
                                                     borderRadius: '6px', 
-                                                    border: '1px solid #e2e8f0',
+                                                    border: '1px solid var(--border-color)',
                                                     display: 'flex',
                                                     justifyContent: 'space-between',
                                                     alignItems: 'center'

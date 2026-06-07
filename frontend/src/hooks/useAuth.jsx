@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import { authService } from '../services/auth.service';
+import { studentService } from '../services/student.service';
 
 const AuthContext = createContext(null);
 
@@ -7,10 +8,17 @@ export const AuthProvider = ({ children }) => {
     const [user, setUser] = useState(null);
     const [activeRole, setActiveRole] = useState(null);
     const [loading, setLoading] = useState(true);
+    const [carreras, setCarreras] = useState([]);
+    const [activeCarrera, setActiveCarrera] = useState(null);
 
     const selectRole = (role) => {
         setActiveRole(role);
         localStorage.setItem('activeRole', JSON.stringify(role));
+    };
+
+    const selectCarrera = (carrera) => {
+        setActiveCarrera(carrera);
+        localStorage.setItem('activeCarrera', JSON.stringify(carrera));
     };
 
     useEffect(() => {
@@ -32,14 +40,44 @@ export const AuthProvider = ({ children }) => {
                 .catch(() => {
                     localStorage.removeItem('token');
                     localStorage.removeItem('activeRole');
+                    localStorage.removeItem('activeCarrera');
                     setUser(null);
                     setActiveRole(null);
+                    setActiveCarrera(null);
                 })
                 .finally(() => setLoading(false));
         } else {
             setLoading(false);
         }
     }, []);
+
+    // Efecto para cargar carreras del estudiante si su rol activo es Estudiante
+    useEffect(() => {
+        if (user && activeRole?.nombre === 'Estudiante') {
+            studentService.getCarreras()
+                .then(list => {
+                    setCarreras(list);
+                    const savedCarrera = localStorage.getItem('activeCarrera');
+                    if (savedCarrera) {
+                        const parsed = JSON.parse(savedCarrera);
+                        const exists = list.find(c => c.id === parsed.id);
+                        if (exists) {
+                            setActiveCarrera(exists);
+                            return;
+                        }
+                    }
+                    if (list.length > 0) {
+                        selectCarrera(list[0]);
+                    }
+                })
+                .catch(err => {
+                    console.error("Error cargando carreras del estudiante:", err);
+                });
+        } else {
+            setCarreras([]);
+            setActiveCarrera(null);
+        }
+    }, [user, activeRole]);
 
     const login = async (username, password) => {
         const token = await authService.login(username, password);
@@ -58,8 +96,11 @@ export const AuthProvider = ({ children }) => {
     const logout = () => {
         localStorage.removeItem('token');
         localStorage.removeItem('activeRole');
+        localStorage.removeItem('activeCarrera');
         setUser(null);
         setActiveRole(null);
+        setActiveCarrera(null);
+        setCarreras([]);
     };
 
     // Helper functions for RBAC
@@ -69,7 +110,7 @@ export const AuthProvider = ({ children }) => {
     };
 
     return (
-        <AuthContext.Provider value={{ user, activeRole, selectRole, login, logout, loading, hasRole }}>
+        <AuthContext.Provider value={{ user, activeRole, selectRole, login, logout, loading, hasRole, carreras, activeCarrera, selectCarrera }}>
             {!loading && children}
         </AuthContext.Provider>
     );

@@ -24,6 +24,8 @@ CREATE TABLE personas (
     apellido_materno VARCHAR(100), -- Nulo permitido si solo tiene un apellido
     cedula_identidad VARCHAR(50) UNIQUE NOT NULL, -- Tipo de documento obviado, se asume C.I.
     correo VARCHAR(150) UNIQUE NOT NULL,
+    fecha_nacimiento DATE, -- Nueva columna solicitada
+    horas_practicas INT DEFAULT 0, -- Nueva columna solicitada
     telefono_1 VARCHAR(20) NOT NULL,
     telefono_2 VARCHAR(20),
     estado VARCHAR(20) DEFAULT 'Activo' CHECK (estado IN ('Activo', 'Inactivo', 'Suspendido', 'Egresado'))
@@ -59,6 +61,7 @@ CREATE TABLE carreras (
 
 CREATE TABLE materias (
     id SERIAL PRIMARY KEY,
+    codigo VARCHAR(7),
     nombre VARCHAR(150) NOT NULL,
     creditos INT NOT NULL,
     estado VARCHAR(20) DEFAULT 'Activo' CHECK (estado IN ('Activo', 'Obsoleta'))
@@ -215,4 +218,20 @@ CREATE TABLE sede_aula (
     sede_id INT REFERENCES sedes(id) ON DELETE CASCADE,
     aula_id INT REFERENCES aulas(id) ON DELETE CASCADE,
     PRIMARY KEY (sede_id, aula_id)
+);
+
+-- =========================================================================
+-- SOLICITUDES DE HORAS DE PRÁCTICAS PROFESIONALES
+-- =========================================================================
+
+CREATE TABLE solicitudes_horas_practicas (
+    id SERIAL PRIMARY KEY,
+    estudiante_id INT NOT NULL REFERENCES personas(id) ON DELETE CASCADE,
+    cantidad_horas INT NOT NULL CHECK (cantidad_horas > 0),
+    descripcion TEXT,
+    estado VARCHAR(20) DEFAULT 'Pendiente' CHECK (estado IN ('Pendiente', 'Aprobado', 'Rechazado')),
+    fecha_solicitud TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_procesado TIMESTAMP,
+    observaciones_director TEXT,
+    procesado_por INT REFERENCES personas(id) -- ID del director que aprobó/rechazó
 );

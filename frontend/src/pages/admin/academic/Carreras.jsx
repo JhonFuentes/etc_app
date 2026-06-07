@@ -156,7 +156,7 @@ export default function Carreras() {
                                 />
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Crear Carrera'}</button>
                             </div>
                         </form>
@@ -191,7 +191,7 @@ export default function Carreras() {
                                 />
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowEditModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowEditModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Guardar Cambios'}</button>
                             </div>
                         </form>
@@ -231,7 +231,7 @@ export default function Carreras() {
                                 />
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowAssignModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowAssignModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Asignar' : 'Confirmar Asignación'}</button>
                             </div>
                         </form>
@@ -286,7 +286,7 @@ export default function Carreras() {
                                     <span key={m.id} className="tag-badge" style={{ fontSize: '0.7rem' }}>{m.nombre}</span>
                                 ))}
                                 {carrera.materias?.length > 5 && (
-                                    <span className="tag-badge" style={{ fontSize: '0.7rem', background: '#f1f5f9' }}>+{carrera.materias.length - 5} más</span>
+                                    <span className="tag-badge" style={{ fontSize: '0.7rem', background: 'var(--bg-secondary)' }}>+{carrera.materias.length - 5} más</span>
                                 )}
                             </div>
                         </div>

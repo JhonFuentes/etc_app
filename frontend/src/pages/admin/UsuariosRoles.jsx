@@ -21,6 +21,7 @@ export default function UsuariosRoles() {
         apellido_materno: '',
         cedula_identidad: '',
         correo: '',
+        fecha_nacimiento: '',
         telefono_1: '',
         telefono_2: ''
     });
@@ -82,6 +83,7 @@ export default function UsuariosRoles() {
                 apellido_materno: '',
                 cedula_identidad: '',
                 correo: '',
+                fecha_nacimiento: '',
                 telefono_1: '',
                 telefono_2: ''
             });
@@ -137,6 +139,7 @@ export default function UsuariosRoles() {
             apellido_materno: "Silva",
             cedula_identidad: "12345678",
             correo: "juan@example.com",
+            fecha_nacimiento: "2000-01-15",
             telefono_1: "70012345",
             telefono_2: "",
             username: "jperez123",
@@ -207,14 +210,14 @@ export default function UsuariosRoles() {
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Control de personal, roles y permisos del sistema</p>
                 </div>
                 <div style={{ display: 'flex', gap: '0.75rem' }}>
-                    <button className="btn" onClick={handleDownloadTemplate} style={{ background: '#fff', border: '1px solid #e2e8f0', color: 'var(--text-main)' }} title="Descargar Plantilla">
+                    <button className="btn" onClick={handleDownloadTemplate} style={{ background: 'var(--surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)' }} title="Descargar Plantilla">
                         <Download size={18} /> Plantilla
                     </button>
-                    <label className="btn" style={{ background: '#fff', border: '1px solid #e2e8f0', color: 'var(--text-main)', cursor: 'pointer', margin: 0 }} title="Importar Excel">
+                    <label className="btn" style={{ background: 'var(--surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)', cursor: 'pointer', margin: 0 }} title="Importar Excel">
                         <FileSpreadsheet size={18} /> Importar
                         <input type="file" accept=".xlsx, .xls" onChange={handleFileUpload} style={{ display: 'none' }} />
                     </label>
-                    <button className="btn" onClick={() => setShowRolesModal(true)} style={{ background: '#fff', border: '1px solid #e2e8f0', color: 'var(--text-main)' }}>
+                    <button className="btn" onClick={() => setShowRolesModal(true)} style={{ background: 'var(--surface)', border: '1px solid var(--border-color)', color: 'var(--text-main)' }}>
                         <Shield size={18} /> Ver Roles
                     </button>
                     <button className="btn btn-primary" onClick={() => {
@@ -225,6 +228,7 @@ export default function UsuariosRoles() {
                             apellido_materno: '',
                             cedula_identidad: '',
                             correo: '',
+                            fecha_nacimiento: '',
                             telefono_1: '',
                             telefono_2: ''
                         });
@@ -321,7 +325,7 @@ export default function UsuariosRoles() {
                                                 gap: '0.5rem',
                                                 padding: '0.5rem 1rem',
                                                 background: selectedRoles.includes(role.id) ? 'var(--primary-light)' : 'var(--surface)',
-                                                border: `1px solid ${selectedRoles.includes(role.id) ? 'var(--primary)' : '#e2e8f0'}`,
+                                                border: `1px solid ${selectedRoles.includes(role.id) ? 'var(--primary)' : 'var(--border-color)'}`,
                                                 borderRadius: 'var(--radius-sm)',
                                                 cursor: 'pointer',
                                                 transition: 'all 0.2s',
@@ -351,7 +355,7 @@ export default function UsuariosRoles() {
                                     type="button" 
                                     className="btn" 
                                     onClick={() => setShowModal(false)}
-                                    style={{ background: '#f1f5f9' }}
+                                    style={{ background: 'var(--bg-secondary)' }}
                                 >
                                     Cancelar
                                 </button>
@@ -387,7 +391,7 @@ export default function UsuariosRoles() {
                         </div>
                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
                             {roles.map(role => (
-                                <div key={role.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', border: '1px solid #e2e8f0', borderRadius: 'var(--radius-sm)' }}>
+                                <div key={role.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-sm)' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                                         <BadgeCheck size={18} color="var(--primary)" />
                                         <span style={{ fontWeight: '600', color: 'var(--text-main)' }}>{role.nombre}</span>
@@ -462,7 +466,7 @@ export default function UsuariosRoles() {
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
-                                color: '#fff',
+                                color: 'var(--surface)',
                                 position: 'relative',
                                 boxShadow: '0 4px 12px rgba(132, 204, 22, 0.2)'
                             }}>
@@ -473,7 +477,7 @@ export default function UsuariosRoles() {
                                     position: 'absolute', 
                                     bottom: '-4px', 
                                     right: '-4px', 
-                                    background: '#fff', 
+                                    background: 'var(--surface)', 
                                     borderRadius: '50%', 
                                     padding: '4px',
                                     display: 'flex',
@@ -492,7 +496,7 @@ export default function UsuariosRoles() {
                             </div>
                         </div>
 
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.25rem', padding: '1rem', background: '#f8fafc', borderRadius: '12px' }}>
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem', marginBottom: '1.25rem', padding: '1rem', background: 'var(--bg-color)', borderRadius: '12px' }}>
                             <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', fontSize: '0.9rem', color: 'var(--text-main)' }}>
                                 <Mail size={16} color="var(--primary-hover)" /> 
                                 <span style={{ fontWeight: '500' }}>{user.persona?.correo}</span>
@@ -508,7 +512,7 @@ export default function UsuariosRoles() {
                             </div>
                         </div>
 
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', paddingTop: '1rem', borderTop: '1px solid var(--bg-secondary)' }}>
                             {user.roles?.map(role => (
                                 <span key={role.id} className="tag-badge" style={{ fontSize: '0.7rem' }}>
                                     <BadgeCheck size={12} style={{ marginRight: '0.25rem' }} />
@@ -539,13 +543,13 @@ export default function UsuariosRoles() {
                     padding: '1rem',
                     background: 'var(--surface)',
                     borderRadius: 'var(--radius-md)',
-                    border: '1px solid #e2e8f0'
+                    border: '1px solid var(--border-color)'
                 }}>
                     <button 
                         className="btn" 
                         onClick={() => setPage(p => Math.max(1, p - 1))}
                         disabled={page === 1}
-                        style={{ background: page === 1 ? '#f1f5f9' : '#fff' }}
+                        style={{ background: page === 1 ? 'var(--bg-secondary)' : 'var(--surface)' }}
                     >
                         Anterior
                     </button>
@@ -556,7 +560,7 @@ export default function UsuariosRoles() {
                         className="btn" 
                         onClick={() => setPage(p => p + 1)}
                         disabled={page * limit >= total}
-                        style={{ background: page * limit >= total ? '#f1f5f9' : '#fff' }}
+                        style={{ background: page * limit >= total ? 'var(--bg-secondary)' : 'var(--surface)' }}
                     >
                         Siguiente
                     </button>

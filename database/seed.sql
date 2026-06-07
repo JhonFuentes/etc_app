@@ -120,3 +120,14 @@ UPDATE personas SET estado = 'Inactivo' WHERE id = 3;
 
 -- NOTA: Si intentas `DELETE FROM personas WHERE id = 3;`, el ON DELETE RESTRICT fallará,
 -- protegiendo así toda la historia (notas, clases pasadas) frente a malas decisiones de administradores.
+
+-- =================================================================================
+-- SINCRONIZACIÓN DE SECUENCIAS (Post-Seed)
+-- Para evitar errores de clave duplicada cuando se insertan nuevos registros
+-- =================================================================================
+SELECT setval('personas_id_seq', COALESCE((SELECT MAX(id)+1 FROM personas), 1), false);
+SELECT setval('grupos_id_seq', COALESCE((SELECT MAX(id)+1 FROM grupos), 1), false);
+SELECT setval('estudiante_grupo_id_seq', COALESCE((SELECT MAX(id)+1 FROM estudiante_grupo), 1), false);
+SELECT setval('esquema_evaluacion_id_seq', COALESCE((SELECT MAX(id)+1 FROM esquema_evaluacion), 1), false);
+SELECT setval('roles_id_seq', COALESCE((SELECT MAX(id)+1 FROM roles), 1), false);
+

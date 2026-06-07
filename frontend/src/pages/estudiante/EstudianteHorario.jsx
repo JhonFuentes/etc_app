@@ -80,7 +80,7 @@ export default function EstudianteHorario() {
                                 </div>
                                 <div style={{ padding: '1rem 1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                                     {clases.map((clase, idx) => (
-                                        <div key={idx} style={{ paddingBottom: idx !== clases.length - 1 ? '1rem' : '0', borderBottom: idx !== clases.length - 1 ? '1px solid #e2e8f0' : 'none' }}>
+                                        <div key={idx} style={{ paddingBottom: idx !== clases.length - 1 ? '1rem' : '0', borderBottom: idx !== clases.length - 1 ? '1px solid var(--border-color)' : 'none' }}>
                                             <div style={{ fontWeight: '700', color: 'var(--text-main)', marginBottom: '0.25rem' }}>{clase.materia}</div>
                                             <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.25rem' }}>
                                                 <Clock size={14} /> {clase.inicio.slice(0,5)} - {clase.fin.slice(0,5)}

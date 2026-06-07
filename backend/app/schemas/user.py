@@ -17,6 +17,8 @@ class PersonaBase(BaseModel):
     apellido_materno: Optional[str] = None
     cedula_identidad: str
     correo: EmailStr
+    fecha_nacimiento: Optional[str] = None
+    horas_practicas: Optional[int] = 0
     telefono_1: str
     telefono_2: Optional[str] = None
 
@@ -33,6 +35,8 @@ class PersonaUpdate(BaseModel):
     apellido_materno: Optional[str] = None
     cedula_identidad: Optional[str] = None
     correo: Optional[EmailStr] = None
+    fecha_nacimiento: Optional[str] = None
+    horas_practicas: Optional[int] = None
     telefono_1: Optional[str] = None
     telefono_2: Optional[str] = None
     estado: Optional[str] = None

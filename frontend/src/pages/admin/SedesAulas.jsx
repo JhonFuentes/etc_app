@@ -201,7 +201,7 @@ export default function SedesAulas() {
                                 />
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowSedeModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowSedeModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Crear Sede'}</button>
                             </div>
                         </form>
@@ -246,7 +246,7 @@ export default function SedesAulas() {
                                 </select>
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowAulaModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowAulaModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Crear Aula'}</button>
                             </div>
                         </form>
@@ -281,7 +281,7 @@ export default function SedesAulas() {
                                 />
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowEditSedeModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowEditSedeModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Guardar Cambios'}</button>
                             </div>
                         </form>
@@ -315,7 +315,7 @@ export default function SedesAulas() {
                                 />
                             </div>
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowEditAulaModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowEditAulaModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Guardar Cambios'}</button>
                             </div>
                         </form>
@@ -324,7 +324,7 @@ export default function SedesAulas() {
             )}
 
             {/* Tabs */}
-            <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', borderBottom: '1px solid #e2e8f0' }}>
+            <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-color)' }}>
                 <button 
                     onClick={() => setActiveTab('sedes')}
                     style={{ 
@@ -375,7 +375,7 @@ export default function SedesAulas() {
             {/* Content Table */}
             <div className="glass-panel" style={{ overflow: 'visible' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                    <thead style={{ backgroundColor: '#f1f5f9', borderBottom: '1px solid #e2e8f0' }}>
+                    <thead style={{ backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)' }}>
                         <tr>
                             <th style={{ padding: '1rem', color: 'var(--text-muted)', fontWeight: '600', fontSize: '0.85rem' }}>{activeTab === 'sedes' ? 'Nombre de Sede' : 'Nombre de Aula'}</th>
                             <th style={{ padding: '1rem', color: 'var(--text-muted)', fontWeight: '600', fontSize: '0.85rem' }}>{activeTab === 'sedes' ? 'Dirección' : 'Capacidad'}</th>
@@ -393,7 +393,7 @@ export default function SedesAulas() {
                                 <td colSpan="4" style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-muted)' }}>No se encontraron resultados</td>
                             </tr>
                         ) : (activeTab === 'sedes' ? filteredSedes : filteredAulas).map((item) => (
-                            <tr key={item.id} style={{ borderBottom: '1px solid #f1f5f9', transition: 'background 0.2s' }} className="table-row-hover">
+                            <tr key={item.id} style={{ borderBottom: '1px solid var(--bg-secondary)', transition: 'background 0.2s' }} className="table-row-hover">
                                  <td style={{ padding: '1rem' }}>
                                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                                          <div style={{ background: 'var(--primary-light)', padding: '0.5rem', borderRadius: '10px', color: 'var(--primary-hover)' }}>
@@ -451,7 +451,7 @@ export default function SedesAulas() {
                     to { opacity: 1; transform: translateY(0); }
                 }
                 .table-row-hover:hover {
-                    background-color: #f8fafc;
+                    background-color: var(--bg-color);
                 }
             `}</style>
         </div>

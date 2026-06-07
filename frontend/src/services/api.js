@@ -23,8 +23,8 @@ export const request = async (endpoint, options = {}) => {
             localStorage.removeItem('user');
             localStorage.removeItem('role');
             // Usamos window.location para un redireccionamiento forzado
-            if (!window.location.pathname.includes('/login')) {
-                window.location.href = '/login?expired=true';
+            if (window.location.pathname !== '/' || !window.location.search.includes('expired=true')) {
+                window.location.href = '/?expired=true';
             }
             return null;
         }

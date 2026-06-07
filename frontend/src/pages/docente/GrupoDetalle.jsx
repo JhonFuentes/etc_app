@@ -19,6 +19,8 @@ export default function GrupoDetalle() {
     const [newEsquema, setNewEsquema] = useState({ id: null, nombre_corte: '', porcentaje: 20 });
     const [showAvanzarModal, setShowAvanzarModal] = useState(false);
     const [comentarioAvance, setComentarioAvance] = useState('');
+    const [opcionesAvance, setOpcionesAvance] = useState({ modulos: [], materias: [] });
+    const [avanceData, setAvanceData] = useState({ materia_id: '', modulo_id: '', nuevo_nombre: '' });
     const [attendanceDate, setAttendanceDate] = useState(new Date().toISOString().split('T')[0]);
 
     // Modal Observaciones & Sub-notas
@@ -303,13 +305,40 @@ export default function GrupoDetalle() {
         doc.save(`Asistencia_${grupo.nombre.replace(/\s+/g, '_')}_${attendanceDate}.pdf`);
     };
 
+    const openAvanzarModal = async () => {
+        setSaving(true);
+        try {
+            const data = await teacherService.getOpcionesAvance(grupo.id);
+            setOpcionesAvance(data);
+            setAvanceData({
+                materia_id: '',
+                modulo_id: '',
+                nuevo_nombre: grupo.nombre // Default to current name, user can edit
+            });
+            setShowAvanzarModal(true);
+        } catch (error) {
+            alert('Error al cargar opciones de avance: ' + error.message);
+        } finally {
+            setSaving(false);
+        }
+    };
+
     const handleAvanzarGrupo = async (e) => {
         e.preventDefault();
+        if (!avanceData.materia_id || !avanceData.modulo_id || !avanceData.nuevo_nombre) {
+            alert("Debes seleccionar la materia, el módulo y definir el nuevo nombre del grupo.");
+            return;
+        }
         if (!window.confirm("¿Estás seguro de cerrar este módulo? Los datos quedarán congelados y no se podrán modificar luego.")) return;
         setSaving(true);
         try {
-            const res = await teacherService.avanzarGrupo(grupo.id, { comentario_avance: comentarioAvance });
-            alert("El grupo se avanzó correctamente. " + (res.nuevo_grupo_id ? `Nuevo Grupo ID: ${res.nuevo_grupo_id}` : "No hay siguiente nivel."));
+            const res = await teacherService.avanzarGrupo(grupo.id, { 
+                comentario_avance: comentarioAvance,
+                materia_id: parseInt(avanceData.materia_id),
+                modulo_id: parseInt(avanceData.modulo_id),
+                nuevo_nombre: avanceData.nuevo_nombre
+            });
+            alert("El grupo se avanzó correctamente. " + (res.nuevo_grupo_id ? `Nuevo Grupo ID: ${res.nuevo_grupo_id}` : ""));
             setShowAvanzarModal(false);
             window.location.href = '/dashboard/docente/grupos';
         } catch (error) {
@@ -331,7 +360,7 @@ export default function GrupoDetalle() {
                         <p style={{ color: 'var(--text-muted)' }}>{grupo.materias?.[0]?.nombre} - {grupo.modulo?.nombre}</p>
                     </div>
                     {grupo.estado !== 'Finalizado' && (
-                        <button onClick={() => setShowAvanzarModal(true)} className="btn btn-primary" style={{ padding: '0.6rem 1.25rem', fontWeight: '600', backgroundColor: '#10b981', borderColor: '#10b981' }}>
+                        <button onClick={openAvanzarModal} className="btn btn-primary" style={{ padding: '0.6rem 1.25rem', fontWeight: '600', backgroundColor: '#10b981', borderColor: '#10b981' }} disabled={saving}>
                             🚀 Cerrar Módulo y Avanzar
                         </button>
                     )}
@@ -339,7 +368,7 @@ export default function GrupoDetalle() {
             </div>
 
             {/* Tabs */}
-            <div style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid #e2e8f0', marginBottom: '2rem' }}>
+            <div style={{ display: 'flex', gap: '1rem', borderBottom: '1px solid var(--border-color)', marginBottom: '2rem' }}>
                 <button 
                     onClick={() => setActiveTab('notas')}
                     style={{ 
@@ -406,12 +435,12 @@ export default function GrupoDetalle() {
             {/* Tab: NOTAS */}
             {activeTab === 'notas' && (
                 <div className="glass-panel" style={{ overflowX: 'auto' }}>
-                    <div style={{ padding: '1rem', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                    <div style={{ padding: '1rem', background: 'var(--bg-color)', borderBottom: '1px solid var(--border-color)', display: 'flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.85rem', color: 'var(--text-muted)' }}>
                         <Calculator size={16} /> <strong>Tip:</strong> Puedes usar el botón de comentarios para crear "Sub-notas" (ej. varios prácticos) que se promediarán automáticamente.
                     </div>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                         <thead>
-                            <tr style={{ textAlign: 'left', borderBottom: '1px solid #eee' }}>
+                            <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--border-color)' }}>
                                 <th style={{ padding: '1rem' }}>Estudiante</th>
                                 {grupo.esquemas?.map(e => (
                                     <th key={e.id} style={{ padding: '1rem', textAlign: 'center' }}>
@@ -425,7 +454,7 @@ export default function GrupoDetalle() {
                             {filteredStudents.map(insc => {
                                 let total = 0;
                                 return (
-                                    <tr key={insc.id} style={{ borderBottom: '1px solid #f8fafc' }}>
+                                    <tr key={insc.id} style={{ borderBottom: '1px solid var(--bg-color)' }}>
                                         <td style={{ padding: '1rem' }}>
                                             <div style={{ fontWeight: '600' }}>{insc.estudiante.nombres} {insc.estudiante.apellido_paterno}</div>
                                             <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>CI: {insc.estudiante.cedula_identidad}</div>
@@ -456,7 +485,7 @@ export default function GrupoDetalle() {
                                                             className="text-input"
                                                             style={{ 
                                                                 width: '60px', textAlign: 'center', marginBottom: 0, padding: '0.25rem',
-                                                                backgroundColor: hasSubNotas ? '#f1f5f9' : 'white',
+                                                                backgroundColor: hasSubNotas ? 'var(--bg-secondary)' : 'white',
                                                                 cursor: hasSubNotas ? 'not-allowed' : 'text'
                                                             }}
                                                             title={hasSubNotas ? "Nota calculada por promedio de sub-notas" : "Ingresar nota"}
@@ -522,7 +551,7 @@ export default function GrupoDetalle() {
                     </div>
                     <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                         <thead>
-                            <tr style={{ textAlign: 'left', borderBottom: '1px solid #eee' }}>
+                            <tr style={{ textAlign: 'left', borderBottom: '1px solid var(--border-color)' }}>
                                 <th style={{ padding: '1rem' }}>Estudiante</th>
                                 <th style={{ padding: '1rem', textAlign: 'center' }}>Estado Actual</th>
                                 <th style={{ padding: '1rem', textAlign: 'center' }}>% Asistencia General</th>
@@ -536,13 +565,13 @@ export default function GrupoDetalle() {
                                 const stats = getAttendanceStats(insc.asistencias);
                                 
                                 return (
-                                    <tr key={insc.id} style={{ borderBottom: '1px solid #f8fafc' }}>
+                                    <tr key={insc.id} style={{ borderBottom: '1px solid var(--bg-color)' }}>
                                         <td style={{ padding: '1rem' }}>
                                             {insc.estudiante.nombres} {insc.estudiante.apellido_paterno}
                                         </td>
                                         <td style={{ padding: '1rem', textAlign: 'center' }}>
                                             <span className="tag-badge" style={{ 
-                                                backgroundColor: asist?.estado === 'Presente' ? '#dcfce7' : asist?.estado === 'Ausente' ? '#fee2e2' : asist?.estado === 'Justificado' ? '#fef3c7' : '#f1f5f9',
+                                                backgroundColor: asist?.estado === 'Presente' ? '#dcfce7' : asist?.estado === 'Ausente' ? '#fee2e2' : asist?.estado === 'Justificado' ? '#fef3c7' : 'var(--bg-secondary)',
                                                 color: asist?.estado === 'Presente' ? '#166534' : asist?.estado === 'Ausente' ? '#991b1b' : asist?.estado === 'Justificado' ? '#b45309' : '#475569'
                                             }}>
                                                 {asist?.estado || 'Sin marcar'}
@@ -568,7 +597,7 @@ export default function GrupoDetalle() {
                                                 <button onClick={() => handleSaveAsistencia(insc.id, 'Presente', asist?.observaciones)} className="btn" style={{ padding: '0.25rem 0.5rem', background: '#22c55e', color: 'white' }} title="Presente"><Check size={14} /></button>
                                                 <button onClick={() => handleSaveAsistencia(insc.id, 'Ausente', asist?.observaciones)} className="btn" style={{ padding: '0.25rem 0.5rem', background: '#ef4444', color: 'white' }} title="Ausente"><X size={14} /></button>
                                                 <button onClick={() => handleSaveAsistencia(insc.id, 'Justificado', asist?.observaciones)} className="btn" style={{ padding: '0.25rem 0.5rem', background: '#f59e0b', color: 'white', fontWeight: 'bold' }} title="Licencia / Justificado">L</button>
-                                                <button onClick={() => openObsModal('asistencia', insc)} className="btn" style={{ padding: '0.25rem 0.5rem', background: 'var(--surface)', color: 'var(--text-main)', border: '1px solid #e2e8f0' }} title="Añadir Observación/Justificativo"><MessageSquare size={14} /></button>
+                                                <button onClick={() => openObsModal('asistencia', insc)} className="btn" style={{ padding: '0.25rem 0.5rem', background: 'var(--surface)', color: 'var(--text-main)', border: '1px solid var(--border-color)' }} title="Añadir Observación/Justificativo"><MessageSquare size={14} /></button>
                                             </div>
                                         </td>
                                     </tr>
@@ -604,7 +633,7 @@ export default function GrupoDetalle() {
                                             <button 
                                                 onClick={() => !isInUse && handleEditEsquema(esq)} 
                                                 className="btn" 
-                                                style={{ padding: '0.25rem', background: 'transparent', border: 'none', color: isInUse ? '#cbd5e1' : 'var(--text-muted)', cursor: isInUse ? 'not-allowed' : 'pointer' }}
+                                                style={{ padding: '0.25rem', background: 'transparent', border: 'none', color: isInUse ? 'var(--text-muted)' : 'var(--text-muted)', cursor: isInUse ? 'not-allowed' : 'pointer' }}
                                                 title={isInUse ? "No se puede editar: ya tiene calificaciones" : "Editar"}
                                                 disabled={isInUse}
                                             >
@@ -779,6 +808,47 @@ export default function GrupoDetalle() {
                         </p>
                         <form onSubmit={handleAvanzarGrupo}>
                             <div className="input-group">
+                                <label className="input-label" style={{ fontWeight: '600' }}>Nuevo Nombre del Grupo</label>
+                                <input 
+                                    type="text" className="text-input" required
+                                    value={avanceData.nuevo_nombre}
+                                    onChange={(e) => setAvanceData({...avanceData, nuevo_nombre: e.target.value})}
+                                    disabled={saving}
+                                />
+                            </div>
+                            
+                            <div style={{ display: 'flex', gap: '1rem' }}>
+                                <div className="input-group" style={{ flex: 1 }}>
+                                    <label className="input-label" style={{ fontWeight: '600' }}>Siguiente Materia a Dictar</label>
+                                    <select 
+                                        className="text-input" required
+                                        value={avanceData.materia_id}
+                                        onChange={(e) => setAvanceData({...avanceData, materia_id: e.target.value})}
+                                        disabled={saving}
+                                    >
+                                        <option value="">-- Seleccionar Materia --</option>
+                                        {opcionesAvance.materias.map(m => (
+                                            <option key={m.id} value={m.id}>{m.nombre} ({m.creditos} crts)</option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div className="input-group" style={{ flex: 1 }}>
+                                    <label className="input-label" style={{ fontWeight: '600' }}>Módulo de Asignación</label>
+                                    <select 
+                                        className="text-input" required
+                                        value={avanceData.modulo_id}
+                                        onChange={(e) => setAvanceData({...avanceData, modulo_id: e.target.value})}
+                                        disabled={saving}
+                                    >
+                                        <option value="">-- Seleccionar Módulo --</option>
+                                        {opcionesAvance.modulos.map(m => (
+                                            <option key={m.id} value={m.id}>{m.nombre}</option>
+                                        ))}
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="input-group">
                                 <label className="input-label" style={{ fontWeight: '600' }}>Reporte de Avance (Obligatorio)</label>
                                 <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.5rem' }}>Indica el libro utilizado, las unidades cubiertas y cualquier otra observación para el registro académico.</p>
                                 <textarea 
@@ -793,7 +863,7 @@ export default function GrupoDetalle() {
                             
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '1.5rem' }}>
                                 <button type="button" className="btn" onClick={() => setShowAvanzarModal(false)} disabled={saving}>Cancelar</button>
-                                <button type="submit" className="btn btn-primary" style={{ backgroundColor: '#10b981', borderColor: '#10b981' }} disabled={saving || !comentarioAvance.trim()}>
+                                <button type="submit" className="btn btn-primary" style={{ backgroundColor: '#10b981', borderColor: '#10b981' }} disabled={saving || !comentarioAvance.trim() || !avanceData.materia_id || !avanceData.modulo_id}>
                                     {saving ? 'Procesando...' : 'Confirmar Avance'}
                                 </button>
                             </div>

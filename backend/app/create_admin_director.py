@@ -6,11 +6,11 @@ import os
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from sqlalchemy import text
-from app.db.session import SessionLocal
+from app.db.session import AsyncSessionLocal
 from app.core.security import get_password_hash
 
 async def setup_admin_director():
-    async with SessionLocal() as db:
+    async with AsyncSessionLocal() as db:
         try:
             # 1. Asegurar que los roles existan
             roles = ['Administrador', 'Director']
@@ -34,8 +34,8 @@ async def setup_admin_director():
             director_ci = "director123"
             
             personas_data = [
-                {"id": 100, "nombres": "Admin", "apellido_paterno": "Sistema", "apellido_materno": "", "ci": admin_ci, "correo": "admin@escuela.com", "rol": "Administrador"},
-                {"id": 101, "nombres": "Director", "apellido_paterno": "Principal", "apellido_materno": "", "ci": director_ci, "correo": "director@escuela.com", "rol": "Director"}
+                {"id": 100, "nombres": "Admin", "apellido_paterno": "Sistema", "apellido_materno": "", "ci": admin_ci, "correo": "admin@escuela.com", "telefono_1": "555-0100", "rol": "Administrador"},
+                {"id": 101, "nombres": "Director", "apellido_paterno": "Principal", "apellido_materno": "", "ci": director_ci, "correo": "director@escuela.com", "telefono_1": "555-0101", "rol": "Director"}
             ]
             
             for p in personas_data:
@@ -49,8 +49,8 @@ async def setup_admin_director():
                 if not persona_row:
                     await db.execute(
                         text("""
-                        INSERT INTO personas (id, nombres, apellido_paterno, apellido_materno, cedula_identidad, correo)
-                        VALUES (:id, :nombres, :apellido_paterno, :apellido_materno, :ci, :correo)
+                        INSERT INTO personas (id, nombres, apellido_paterno, apellido_materno, cedula_identidad, correo, telefono_1)
+                        VALUES (:id, :nombres, :apellido_paterno, :apellido_materno, :ci, :correo, :telefono_1)
                         """),
                         p
                     )
@@ -62,7 +62,7 @@ async def setup_admin_director():
                 
                 # 3. Asegurar que tengan usuario
                 res_usuario = await db.execute(
-                    text("SELECT id FROM usuarios WHERE persona_id = :persona_id"),
+                    text("SELECT usuario_id FROM usuario_persona WHERE persona_id = :persona_id"),
                     {"persona_id": persona_id}
                 )
                 usuario_row = res_usuario.fetchone()
@@ -70,22 +70,27 @@ async def setup_admin_director():
                 if not usuario_row:
                     # Crear usuario. La contraseña por defecto será su CI (hasheada)
                     hash_pwd = get_password_hash(p["ci"])
-                    await db.execute(
-                        text("""
-                        INSERT INTO usuarios (persona_id, username, password_hash, is_active)
-                        VALUES (:persona_id, :username, :hash, true)
-                        """),
-                        {"persona_id": persona_id, "username": p["ci"], "hash": hash_pwd}
-                    )
-                    # Obtener ID del usuario insertado
                     res_usuario_new = await db.execute(
-                        text("SELECT id FROM usuarios WHERE persona_id = :persona_id"),
-                        {"persona_id": persona_id}
+                        text("""
+                        INSERT INTO usuarios (username, password_hash, debe_cambiar_password, estado)
+                        VALUES (:username, :hash, true, 'Activo')
+                        RETURNING id
+                        """),
+                        {"username": p["ci"], "hash": hash_pwd}
                     )
                     usuario_id = res_usuario_new.fetchone().id
+                    
+                    # Crear la relación en la tabla intermedia
+                    await db.execute(
+                        text("""
+                        INSERT INTO usuario_persona (usuario_id, persona_id)
+                        VALUES (:usuario_id, :persona_id)
+                        """),
+                        {"usuario_id": usuario_id, "persona_id": persona_id}
+                    )
                     print(f"Usuario para {p['nombres']} creado. (Username: {p['ci']}, Password: {p['ci']})")
                 else:
-                    usuario_id = usuario_row.id
+                    usuario_id = usuario_row.usuario_id
                     print(f"Usuario para {p['nombres']} ya existe.")
                 
                 # 4. Asignar rol
@@ -109,6 +114,10 @@ async def setup_admin_director():
                     print(f"Rol {p['rol']} asignado a {p['nombres']}.")
                 else:
                     print(f"{p['nombres']} ya tiene el rol {p['rol']}.")
+            
+            # Sincronizar secuencias para evitar conflictos con IDs insertados manualmente
+            await db.execute(text("SELECT setval('personas_id_seq', COALESCE((SELECT MAX(id)+1 FROM personas), 1), false);"))
+            await db.execute(text("SELECT setval('usuarios_id_seq', COALESCE((SELECT MAX(id)+1 FROM usuarios), 1), false);"))
             
             await db.commit()
             print("\n==== PROCESO COMPLETADO CON EXITO ====")

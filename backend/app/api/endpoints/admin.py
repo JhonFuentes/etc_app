@@ -295,6 +295,16 @@ async def create_materia(
 ) -> Any:
     return await crud_academic.create_materia(db, obj_in=materia_in)
 
+from app.schemas.academic import MateriaBulkCreate
+
+@router.post("/materias/bulk", response_model=List[MateriaResponse])
+async def create_materias_bulk(
+    materias_in: List[MateriaBulkCreate],
+    db: AsyncSession = Depends(get_db),
+    admin: Any = Depends(get_current_admin)
+) -> Any:
+    return await crud_academic.create_materias_bulk(db, materias_in=materias_in)
+
 @router.put("/materias/{materia_id}", response_model=MateriaResponse)
 async def update_materia(
     materia_id: int,
@@ -437,6 +447,33 @@ async def delete_periodo_endpoint(id: int, db: AsyncSession = Depends(get_db), a
     if not await crud_academic.delete_periodo(db, id):
         raise HTTPException(status_code=404, detail="Periodo not found")
     return {"message": "Periodo deleted"}
+    
+# -------- SOLICITUDES DE HORAS PRÁCTICAS --------
+
+from app.schemas.academic import SolicitudHorasResponse, SolicitudHorasUpdate
+
+@router.get("/practicas/solicitudes", response_model=List[SolicitudHorasResponse])
+async def read_all_solicitudes_practicas(
+    db: AsyncSession = Depends(get_db),
+    admin: Any = Depends(get_current_admin)
+) -> Any:
+    return await crud_academic.get_all_solicitudes(db)
+
+@router.put("/practicas/solicitudes/{solicitud_id}", response_model=SolicitudHorasResponse)
+async def update_solicitud_practicas(
+    solicitud_id: int,
+    obj_in: SolicitudHorasUpdate,
+    db: AsyncSession = Depends(get_db),
+    admin: Any = Depends(get_current_admin)
+) -> Any:
+    # Obtenemos la persona del admin logueado
+    current_admin_user = admin # Depends(get_current_admin) returns the user object
+    director_id = current_admin_user.persona.id if current_admin_user.persona else None
+    
+    solicitud = await crud_academic.process_solicitud_horas(db, solicitud_id, director_id, obj_in)
+    if not solicitud:
+        raise HTTPException(status_code=404, detail="Solicitud not found")
+    return solicitud
 
 
 

@@ -10,18 +10,33 @@ const getHeaders = () => {
 
 import { request } from './api';
 
+const getPrefix = () => {
+    try {
+        const savedRole = localStorage.getItem('activeRole');
+        if (savedRole) {
+            const role = JSON.parse(savedRole);
+            if (role.nombre === 'Director') {
+                return '/director';
+            }
+        }
+    } catch (e) {
+        console.error('Error parsing activeRole:', e);
+    }
+    return '/admin';
+};
+
 export const adminService = {
     // Usuarios
     getUsers: async (skip = 0, limit = 10) => {
-        return request(`/admin/users?skip=${skip}&limit=${limit}`);
+        return request(`${getPrefix()}/users?skip=${skip}&limit=${limit}`);
     },
 
     // Sedes
     getSedes: async () => {
-        return request('/admin/sedes');
+        return request(`${getPrefix()}/sedes`);
     },
     createSede: async (sedeData) => {
-        const response = await fetch(`${API_URL}/admin/sedes`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/sedes`, {
             method: 'POST',
             headers: getHeaders(),
             body: JSON.stringify(sedeData)
@@ -33,7 +48,7 @@ export const adminService = {
         return response.json();
     },
     updateSede: async (sedeId, sedeData) => {
-        const response = await fetch(`${API_URL}/admin/sedes/${sedeId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/sedes/${sedeId}`, {
             method: 'PUT',
             headers: getHeaders(),
             body: JSON.stringify(sedeData)
@@ -45,7 +60,7 @@ export const adminService = {
         return response.json();
     },
     deleteSede: async (sedeId) => {
-        const response = await fetch(`${API_URL}/admin/sedes/${sedeId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/sedes/${sedeId}`, {
             method: 'DELETE',
             headers: getHeaders()
         });
@@ -58,7 +73,7 @@ export const adminService = {
 
     // Aulas
     getAulas: async () => {
-        const response = await fetch(`${API_URL}/admin/aulas`, { headers: getHeaders() });
+        const response = await fetch(`${API_URL}${getPrefix()}/aulas`, { headers: getHeaders() });
         if (!response.ok) {
             const err = await response.json().catch(() => ({}));
             throw new Error(err.detail || 'Error al obtener aulas');
@@ -66,7 +81,7 @@ export const adminService = {
         return response.json();
     },
     createAula: async (aulaData, sedeId) => {
-        const url = sedeId ? `${API_URL}/admin/aulas?sede_id=${sedeId}` : `${API_URL}/admin/aulas`;
+        const url = sedeId ? `${API_URL}${getPrefix()}/aulas?sede_id=${sedeId}` : `${API_URL}${getPrefix()}/aulas`;
         const response = await fetch(url, {
             method: 'POST',
             headers: getHeaders(),
@@ -79,7 +94,7 @@ export const adminService = {
         return response.json();
     },
     updateAula: async (aulaId, aulaData) => {
-        const response = await fetch(`${API_URL}/admin/aulas/${aulaId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/aulas/${aulaId}`, {
             method: 'PUT',
             headers: getHeaders(),
             body: JSON.stringify(aulaData)
@@ -91,7 +106,7 @@ export const adminService = {
         return response.json();
     },
     deleteAula: async (aulaId) => {
-        const response = await fetch(`${API_URL}/admin/aulas/${aulaId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/aulas/${aulaId}`, {
             method: 'DELETE',
             headers: getHeaders()
         });
@@ -104,7 +119,7 @@ export const adminService = {
 
     // Periodos
     getPeriodos: async () => {
-        const response = await fetch(`${API_URL}/admin/periodos`, { headers: getHeaders() });
+        const response = await fetch(`${API_URL}${getPrefix()}/periodos`, { headers: getHeaders() });
         if (!response.ok) {
             const err = await response.json().catch(() => ({}));
             throw new Error(err.detail || 'Error al obtener periodos');
@@ -112,7 +127,7 @@ export const adminService = {
         return response.json();
     },
     createPeriodo: async (periodoData) => {
-        const response = await fetch(`${API_URL}/admin/periodos`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/periodos`, {
             method: 'POST',
             headers: getHeaders(),
             body: JSON.stringify(periodoData)
@@ -124,7 +139,7 @@ export const adminService = {
         return response.json();
     },
     updatePeriodo: async (periodoId, periodoData) => {
-        const response = await fetch(`${API_URL}/admin/periodos/${periodoId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/periodos/${periodoId}`, {
             method: 'PUT',
             headers: getHeaders(),
             body: JSON.stringify(periodoData)
@@ -136,7 +151,7 @@ export const adminService = {
         return response.json();
     },
     deletePeriodo: async (id) => {
-        const response = await fetch(`${API_URL}/admin/periodos/${id}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/periodos/${id}`, {
             method: 'DELETE',
             headers: getHeaders()
         });
@@ -149,7 +164,7 @@ export const adminService = {
 
     // Modulos
     getModulos: async (periodoId) => {
-        const url = periodoId ? `${API_URL}/admin/modulos?periodo_id=${periodoId}` : `${API_URL}/admin/modulos`;
+        const url = periodoId ? `${API_URL}${getPrefix()}/modulos?periodo_id=${periodoId}` : `${API_URL}${getPrefix()}/modulos`;
         const response = await fetch(url, { headers: getHeaders() });
         if (!response.ok) {
             const err = await response.json().catch(() => ({}));
@@ -158,7 +173,7 @@ export const adminService = {
         return response.json();
     },
     createModulo: async (moduloData) => {
-        const response = await fetch(`${API_URL}/admin/modulos`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/modulos`, {
             method: 'POST',
             headers: getHeaders(),
             body: JSON.stringify(moduloData)
@@ -170,7 +185,7 @@ export const adminService = {
         return response.json();
     },
     updateModulo: async (moduloId, moduloData) => {
-        const response = await fetch(`${API_URL}/admin/modulos/${moduloId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/modulos/${moduloId}`, {
             method: 'PUT',
             headers: getHeaders(),
             body: JSON.stringify(moduloData)
@@ -182,7 +197,7 @@ export const adminService = {
         return response.json();
     },
     deleteModulo: async (id) => {
-        const response = await fetch(`${API_URL}/admin/modulos/${id}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/modulos/${id}`, {
             method: 'DELETE',
             headers: getHeaders()
         });
@@ -195,10 +210,10 @@ export const adminService = {
 
     // Usuarios y Roles
     getRoles: async () => {
-        return request('/admin/roles');
+        return request(`${getPrefix()}/roles`);
     },
     createUserFromPersona: async (personaId, roles) => {
-        const response = await fetch(`${API_URL}/admin/users/from-persona`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/users/from-persona`, {
             method: 'POST',
             headers: getHeaders(),
             body: JSON.stringify({ persona_id: personaId, roles })
@@ -210,7 +225,7 @@ export const adminService = {
         return response.json();
     },
     createPersona: async (personaData) => {
-        const response = await fetch(`${API_URL}/admin/personas`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/personas`, {
             method: 'POST',
             headers: getHeaders(),
             body: JSON.stringify(personaData)
@@ -222,7 +237,7 @@ export const adminService = {
         return response.json();
     },
     createPersonasBulk: async (personasDataArray) => {
-        const response = await fetch(`${API_URL}/admin/personas/bulk`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/personas/bulk`, {
             method: 'POST',
             headers: getHeaders(),
             body: JSON.stringify(personasDataArray)
@@ -234,7 +249,7 @@ export const adminService = {
         return response.json();
     },
     updatePersona: async (personaId, personaData) => {
-        const response = await fetch(`${API_URL}/admin/personas/${personaId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/personas/${personaId}`, {
             method: 'PUT',
             headers: getHeaders(),
             body: JSON.stringify(personaData)
@@ -246,7 +261,7 @@ export const adminService = {
         return response.json();
     },
     deletePersona: async (personaId) => {
-        const response = await fetch(`${API_URL}/admin/personas/${personaId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/personas/${personaId}`, {
             method: 'DELETE',
             headers: getHeaders()
         });
@@ -257,10 +272,10 @@ export const adminService = {
         return response.json();
     },
     getPersonas: async () => {
-        return request('/admin/personas');
+        return request(`${getPrefix()}/personas`);
     },
     updateUser: async (userId, userData) => {
-        const response = await fetch(`${API_URL}/admin/users/${userId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/users/${userId}`, {
             method: 'PUT',
             headers: getHeaders(),
             body: JSON.stringify(userData)
@@ -272,7 +287,7 @@ export const adminService = {
         return response.json();
     },
     deleteUser: async (userId) => {
-        const response = await fetch(`${API_URL}/admin/users/${userId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/users/${userId}`, {
             method: 'DELETE',
             headers: getHeaders()
         });
@@ -285,7 +300,7 @@ export const adminService = {
 
     // Carreras
     getCarreras: async () => {
-        const response = await fetch(`${API_URL}/admin/carreras`, { headers: getHeaders() });
+        const response = await fetch(`${API_URL}${getPrefix()}/carreras`, { headers: getHeaders() });
         if (!response.ok) {
             const err = await response.json().catch(() => ({}));
             throw new Error(err.detail || 'Error al obtener carreras');
@@ -293,7 +308,7 @@ export const adminService = {
         return response.json();
     },
     createCarrera: async (carreraData) => {
-        const response = await fetch(`${API_URL}/admin/carreras`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/carreras`, {
             method: 'POST',
             headers: getHeaders(),
             body: JSON.stringify(carreraData)
@@ -305,7 +320,7 @@ export const adminService = {
         return response.json();
     },
     updateCarrera: async (carreraId, carreraData) => {
-        const response = await fetch(`${API_URL}/admin/carreras/${carreraId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/carreras/${carreraId}`, {
             method: 'PUT',
             headers: getHeaders(),
             body: JSON.stringify(carreraData)
@@ -317,7 +332,7 @@ export const adminService = {
         return response.json();
     },
     deleteCarrera: async (id) => {
-        const response = await fetch(`${API_URL}/admin/carreras/${id}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/carreras/${id}`, {
             method: 'DELETE',
             headers: getHeaders()
         });
@@ -330,7 +345,7 @@ export const adminService = {
 
     // Materias
     getMaterias: async () => {
-        const response = await fetch(`${API_URL}/admin/materias`, { headers: getHeaders() });
+        const response = await fetch(`${API_URL}${getPrefix()}/materias`, { headers: getHeaders() });
         if (!response.ok) {
             const err = await response.json().catch(() => ({}));
             throw new Error(err.detail || 'Error al obtener materias');
@@ -338,7 +353,7 @@ export const adminService = {
         return response.json();
     },
     createMateria: async (materiaData) => {
-        const response = await fetch(`${API_URL}/admin/materias`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/materias`, {
             method: 'POST',
             headers: getHeaders(),
             body: JSON.stringify(materiaData)
@@ -349,8 +364,20 @@ export const adminService = {
         }
         return response.json();
     },
+    createMateriasBulk: async (materiasDataArray) => {
+        const response = await fetch(`${API_URL}${getPrefix()}/materias/bulk`, {
+            method: 'POST',
+            headers: getHeaders(),
+            body: JSON.stringify(materiasDataArray)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al crear materias en lote');
+        }
+        return response.json();
+    },
     updateMateria: async (materiaId, materiaData) => {
-        const response = await fetch(`${API_URL}/admin/materias/${materiaId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/materias/${materiaId}`, {
             method: 'PUT',
             headers: getHeaders(),
             body: JSON.stringify(materiaData)
@@ -362,7 +389,7 @@ export const adminService = {
         return response.json();
     },
     deleteMateria: async (id) => {
-        const response = await fetch(`${API_URL}/admin/materias/${id}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/materias/${id}`, {
             method: 'DELETE',
             headers: getHeaders()
         });
@@ -375,7 +402,7 @@ export const adminService = {
 
     // Grupos
     getGrupos: async () => {
-        const response = await fetch(`${API_URL}/admin/grupos`, { headers: getHeaders() });
+        const response = await fetch(`${API_URL}${getPrefix()}/grupos`, { headers: getHeaders() });
         if (!response.ok) {
             const err = await response.json().catch(() => ({}));
             throw new Error(err.detail || 'Error al obtener grupos');
@@ -383,7 +410,7 @@ export const adminService = {
         return response.json();
     },
     createGrupo: async (grupoData, materiaId) => {
-        const url = materiaId ? `${API_URL}/admin/grupos?materia_id=${materiaId}` : `${API_URL}/admin/grupos`;
+        const url = materiaId ? `${API_URL}${getPrefix()}/grupos?materia_id=${materiaId}` : `${API_URL}${getPrefix()}/grupos`;
         const response = await fetch(url, {
             method: 'POST',
             headers: getHeaders(),
@@ -396,7 +423,7 @@ export const adminService = {
         return response.json();
     },
     updateGrupo: async (grupoId, grupoData) => {
-        const response = await fetch(`${API_URL}/admin/grupos/${grupoId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/grupos/${grupoId}`, {
             method: 'PUT',
             headers: getHeaders(),
             body: JSON.stringify(grupoData)
@@ -408,7 +435,7 @@ export const adminService = {
         return response.json();
     },
     deleteGrupo: async (id) => {
-        const response = await fetch(`${API_URL}/admin/grupos/${id}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/grupos/${id}`, {
             method: 'DELETE',
             headers: getHeaders()
         });
@@ -421,7 +448,7 @@ export const adminService = {
 
     // Asignaciones
     assignMateriaToCarrera: async (carreraId, materiaId, semestre) => {
-        const response = await fetch(`${API_URL}/admin/carreras/${carreraId}/materias/${materiaId}?semestre=${semestre}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/carreras/${carreraId}/materias/${materiaId}?semestre=${semestre}`, {
             method: 'POST',
             headers: getHeaders()
         });
@@ -434,7 +461,7 @@ export const adminService = {
 
     // Asignaciones de Grupo
     assignDocente: async (grupoId, docenteId) => {
-        const response = await fetch(`${API_URL}/admin/grupos/${grupoId}/docentes/${docenteId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/grupos/${grupoId}/docentes/${docenteId}`, {
             method: 'POST',
             headers: getHeaders()
         });
@@ -445,7 +472,7 @@ export const adminService = {
         return response.json();
     },
     assignEstudiante: async (grupoId, estudianteId) => {
-        const response = await fetch(`${API_URL}/admin/grupos/${grupoId}/estudiantes/${estudianteId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/grupos/${grupoId}/estudiantes/${estudianteId}`, {
             method: 'POST',
             headers: getHeaders()
         });
@@ -456,7 +483,7 @@ export const adminService = {
         return response.json();
     },
     assignAula: async (grupoId, aulaId) => {
-        const response = await fetch(`${API_URL}/admin/grupos/${grupoId}/aulas/${aulaId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/grupos/${grupoId}/aulas/${aulaId}`, {
             method: 'POST',
             headers: getHeaders()
         });
@@ -467,7 +494,7 @@ export const adminService = {
         return response.json();
     },
     createContinuity: async (grupoId, targetModuloId) => {
-        const response = await fetch(`${API_URL}/admin/grupos/${grupoId}/continuidad/${targetModuloId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/grupos/${grupoId}/continuidad/${targetModuloId}`, {
             method: 'POST',
             headers: getHeaders()
         });
@@ -478,7 +505,7 @@ export const adminService = {
         return response.json();
     },
     transferStudent: async (estudianteId, currentGrupoId, targetGrupoId) => {
-        const response = await fetch(`${API_URL}/admin/estudiantes/${estudianteId}/traslado?current_grupo_id=${currentGrupoId}&target_grupo_id=${targetGrupoId}`, {
+        const response = await fetch(`${API_URL}${getPrefix()}/estudiantes/${estudianteId}/traslado?current_grupo_id=${currentGrupoId}&target_grupo_id=${targetGrupoId}`, {
             method: 'POST',
             headers: getHeaders()
         });
@@ -489,10 +516,32 @@ export const adminService = {
         return response.json();
     },
     getHealth: async () => {
-        const response = await fetch(`${API_URL}/admin/health`, { headers: getHeaders() });
+        const response = await fetch(`${API_URL}${getPrefix()}/health`, { headers: getHeaders() });
         if (!response.ok) {
             const err = await response.json().catch(() => ({}));
             throw new Error(err.detail || 'Error al obtener salud del sistema');
+        }
+        return response.json();
+    },
+
+    // Horas de Prácticas
+    getSolicitudesPracticas: async () => {
+        const response = await fetch(`${API_URL}${getPrefix()}/practicas/solicitudes`, { headers: getHeaders() });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al obtener solicitudes de prácticas');
+        }
+        return response.json();
+    },
+    updateSolicitudPracticas: async (id, data) => {
+        const response = await fetch(`${API_URL}${getPrefix()}/practicas/solicitudes/${id}`, {
+            method: 'PUT',
+            headers: getHeaders(),
+            body: JSON.stringify(data)
+        });
+        if (!response.ok) {
+            const err = await response.json().catch(() => ({}));
+            throw new Error(err.detail || 'Error al procesar solicitud');
         }
         return response.json();
     }

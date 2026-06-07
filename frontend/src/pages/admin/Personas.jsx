@@ -2,8 +2,11 @@ import { useState, useEffect } from 'react';
 import { adminService } from '../../services/admin.service';
 import { UserCircle, UserPlus, Search, Mail, Phone, MoreHorizontal, Fingerprint } from 'lucide-react';
 import ActionMenu from '../../components/common/ActionMenu';
+import { useAuth } from '../../hooks/useAuth';
 
 export default function Personas() {
+    const { activeRole } = useAuth();
+    const isDirector = activeRole?.nombre === 'Director';
     const [personas, setPersonas] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
@@ -20,6 +23,8 @@ export default function Personas() {
         apellido_materno: '',
         cedula_identidad: '',
         correo: '',
+        fecha_nacimiento: '',
+        horas_practicas: 0,
         telefono_1: '',
         telefono_2: ''
     });
@@ -67,6 +72,8 @@ export default function Personas() {
                 apellido_materno: '',
                 cedula_identidad: '',
                 correo: '',
+                fecha_nacimiento: '',
+                horas_practicas: 0,
                 telefono_1: '',
                 telefono_2: ''
             });
@@ -88,6 +95,8 @@ export default function Personas() {
             apellido_materno: persona.apellido_materno || '',
             cedula_identidad: persona.cedula_identidad || '',
             correo: persona.correo || '',
+            fecha_nacimiento: persona.fecha_nacimiento || '',
+            horas_practicas: persona.horas_practicas || 0,
             telefono_1: persona.telefono_1 || '',
             telefono_2: persona.telefono_2 || ''
         });
@@ -140,22 +149,26 @@ export default function Personas() {
                     <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: 'var(--text-main)' }}>Gestión de Personas</h2>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Directorio general de estudiantes, docentes y personal</p>
                 </div>
-                <button className="btn btn-primary" onClick={() => {
-                    setEditingPersona(null);
-                    setNewPersona({
-                        nombres: '',
-                        apellido_paterno: '',
-                        apellido_materno: '',
-                        cedula_identidad: '',
-                        correo: '',
-                        telefono_1: '',
-                        telefono_2: ''
-                    });
-                    setCreateUser(false);
-                    setShowModal(true);
-                }}>
-                    <UserPlus size={18} /> Nueva Persona
-                </button>
+                {!isDirector && (
+                    <button className="btn btn-primary" onClick={() => {
+                        setEditingPersona(null);
+                        setNewPersona({
+                            nombres: '',
+                            apellido_paterno: '',
+                            apellido_materno: '',
+                            cedula_identidad: '',
+                            correo: '',
+                            fecha_nacimiento: '',
+                            horas_practicas: 0,
+                            telefono_1: '',
+                            telefono_2: ''
+                        });
+                        setCreateUser(false);
+                        setShowModal(true);
+                    }}>
+                        <UserPlus size={18} /> Nueva Persona
+                    </button>
+                )}
             </div>
 
             {/* Modal de Nueva Persona */}
@@ -206,6 +219,22 @@ export default function Personas() {
                                         onChange={(e) => setNewPersona({...newPersona, cedula_identidad: e.target.value})}
                                     />
                                 </div>
+                                <div className="input-group">
+                                    <label className="input-label">Fecha de Nacimiento</label>
+                                    <input 
+                                        type="date" className="text-input" 
+                                        value={newPersona.fecha_nacimiento}
+                                        onChange={(e) => setNewPersona({...newPersona, fecha_nacimiento: e.target.value})}
+                                    />
+                                </div>
+                                <div className="input-group">
+                                    <label className="input-label">Horas de Prácticas</label>
+                                    <input 
+                                        type="number" className="text-input" 
+                                        value={newPersona.horas_practicas}
+                                        onChange={(e) => setNewPersona({...newPersona, horas_practicas: parseInt(e.target.value) || 0})}
+                                    />
+                                </div>
                                 <div className="input-group" style={{ gridColumn: 'span 2' }}>
                                     <label className="input-label">Correo Electrónico</label>
                                     <input 
@@ -234,7 +263,7 @@ export default function Personas() {
 
                             {!editingPersona && (
                                 <>
-                                    <div style={{ marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid #f1f5f9' }}>
+                                    <div style={{ marginTop: '1.5rem', paddingTop: '1rem', borderTop: '1px solid var(--bg-secondary)' }}>
                                         <label style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer', fontWeight: '600', color: 'var(--text-main)' }}>
                                             <input 
                                                 type="checkbox" 
@@ -258,7 +287,7 @@ export default function Personas() {
                                                         display: 'flex', alignItems: 'center', gap: '0.5rem',
                                                         padding: '0.5rem 1rem',
                                                         background: selectedRoles.includes(role.id) ? 'var(--primary-light)' : 'var(--surface)',
-                                                        border: `1px solid ${selectedRoles.includes(role.id) ? 'var(--primary)' : '#e2e8f0'}`,
+                                                        border: `1px solid ${selectedRoles.includes(role.id) ? 'var(--primary)' : 'var(--border-color)'}`,
                                                         borderRadius: 'var(--radius-sm)', cursor: 'pointer', transition: 'all 0.2s',
                                                         fontSize: '0.85rem', color: selectedRoles.includes(role.id) ? 'var(--primary)' : 'var(--text-main)'
                                                     }}>
@@ -281,7 +310,7 @@ export default function Personas() {
                             )}
 
                             <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '1rem', marginTop: '2rem' }}>
-                                <button type="button" className="btn" onClick={() => setShowModal(false)} style={{ background: '#f1f5f9' }}>Cancelar</button>
+                                <button type="button" className="btn" onClick={() => setShowModal(false)} style={{ background: 'var(--bg-secondary)' }}>Cancelar</button>
                                 <button type="submit" className="btn btn-primary" disabled={saving}>{saving ? 'Guardando...' : 'Guardar Persona'}</button>
                             </div>
                         </form>
@@ -307,7 +336,7 @@ export default function Personas() {
             {/* Personas Table */}
             <div className="glass-panel" style={{ overflow: 'visible' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-                    <thead style={{ backgroundColor: '#f1f5f9', borderBottom: '1px solid #e2e8f0' }}>
+                    <thead style={{ backgroundColor: 'var(--bg-secondary)', borderBottom: '1px solid var(--border-color)' }}>
                         <tr>
                             <th style={{ padding: '1rem', color: 'var(--text-muted)', fontWeight: '600', fontSize: '0.85rem' }}>Persona</th>
                             <th style={{ padding: '1rem', color: 'var(--text-muted)', fontWeight: '600', fontSize: '0.85rem' }}>Identificación</th>
@@ -322,7 +351,7 @@ export default function Personas() {
                         ) : filteredPersonas.length === 0 ? (
                             <tr><td colSpan="5" style={{ padding: '3rem', textAlign: 'center' }}>No se encontraron resultados</td></tr>
                         ) : filteredPersonas.map(persona => (
-                            <tr key={persona.id} style={{ borderBottom: '1px solid #f1f5f9' }}>
+                            <tr key={persona.id} style={{ borderBottom: '1px solid var(--bg-secondary)' }}>
                                 <td style={{ padding: '1rem' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
                                         <div style={{ 
@@ -378,12 +407,14 @@ export default function Personas() {
                                     </span>
                                 </td>
                                 <td style={{ padding: '1rem', textAlign: 'right' }}>
-                                    <ActionMenu 
-                                        status={persona.estado}
-                                        onEdit={() => handleEditPersona(persona)}
-                                        onToggleStatus={() => handleToggleStatus(persona)}
-                                        onDelete={() => handleDeletePersona(persona)}
-                                    />
+                                    {!isDirector && (
+                                        <ActionMenu 
+                                            status={persona.estado}
+                                            onEdit={() => handleEditPersona(persona)}
+                                            onToggleStatus={() => handleToggleStatus(persona)}
+                                            onDelete={() => handleDeletePersona(persona)}
+                                        />
+                                    )}
                                 </td>
                             </tr>
                         ))}

@@ -1,15 +1,18 @@
 import { useState, useEffect } from 'react';
 import { studentService } from '../../services/student.service';
+import { useAuth } from '../../hooks/useAuth';
 import { ClipboardList, CheckCircle, AlertTriangle } from 'lucide-react';
 
 export default function EstudianteCalificaciones() {
+    const { activeCarrera } = useAuth();
     const [historial, setHistorial] = useState([]);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchData = async () => {
+            setLoading(true);
             try {
-                const data = await studentService.getHistorial();
+                const data = await studentService.getHistorial(activeCarrera?.id);
                 setHistorial(data);
             } catch (error) {
                 console.error(error);
@@ -18,7 +21,7 @@ export default function EstudianteCalificaciones() {
             }
         };
         fetchData();
-    }, []);
+    }, [activeCarrera]);
 
     if (loading) return <div style={{ padding: '2rem' }}>Cargando calificaciones...</div>;
 
@@ -65,7 +68,7 @@ export default function EstudianteCalificaciones() {
                                     ) : (
                                         <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.9rem' }}>
                                             <thead>
-                                                <tr style={{ borderBottom: '1px solid #e2e8f0', color: 'var(--text-muted)', textAlign: 'left' }}>
+                                                <tr style={{ borderBottom: '1px solid var(--border-color)', color: 'var(--text-muted)', textAlign: 'left' }}>
                                                     <th style={{ padding: '0.5rem 0' }}>Corte Evaluativo</th>
                                                     <th style={{ padding: '0.5rem 0', textAlign: 'center' }}>Porcentaje</th>
                                                     <th style={{ padding: '0.5rem 0', textAlign: 'center' }}>Nota Obt.</th>
@@ -90,16 +93,16 @@ export default function EstudianteCalificaciones() {
                                                     } catch(e) {}
 
                                                     return (
-                                                        <tr key={esq.id} style={{ borderBottom: '1px solid #f8fafc' }}>
+                                                        <tr key={esq.id} style={{ borderBottom: '1px solid var(--bg-color)' }}>
                                                             <td style={{ padding: '0.75rem 0', fontWeight: '500' }}>{esq.nombre_corte}</td>
                                                             <td style={{ padding: '0.75rem 0', textAlign: 'center', color: 'var(--text-muted)' }}>{esq.porcentaje}%</td>
                                                             <td style={{ padding: '0.75rem 0', textAlign: 'center', fontWeight: '700' }}>{calif ? calif.nota : '-'}</td>
                                                             <td style={{ padding: '0.75rem 0', color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                                                                 {subnotas.length > 0 ? (
-                                                                    <div style={{ background: 'var(--surface)', padding: '0.5rem', borderRadius: '4px', border: '1px solid #e2e8f0', minWidth: '150px' }}>
+                                                                    <div style={{ background: 'var(--surface)', padding: '0.5rem', borderRadius: '4px', border: '1px solid var(--border-color)', minWidth: '150px' }}>
                                                                         <div style={{ fontWeight: '600', marginBottom: '0.25rem', color: 'var(--primary)', fontSize: '0.75rem' }}>Subnotas:</div>
                                                                         {subnotas.map((sub, idx) => (
-                                                                            <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: idx < subnotas.length - 1 ? '1px dashed #e2e8f0' : 'none', padding: '0.15rem 0' }}>
+                                                                            <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', borderBottom: idx < subnotas.length - 1 ? '1px dashed var(--border-color)' : 'none', padding: '0.15rem 0' }}>
                                                                                 <span>{sub[0]}:</span>
                                                                                 <span style={{ fontWeight: '600' }}>{sub[1]}</span>
                                                                             </div>

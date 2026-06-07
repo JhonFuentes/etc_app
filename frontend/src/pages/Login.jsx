@@ -84,8 +84,8 @@ export default function Login() {
                                     justifyContent: 'space-between',
                                     padding: '1.25rem',
                                     borderRadius: 'var(--radius-md)',
-                                    border: '1px solid #e2e8f0',
-                                    background: 'white',
+                                    border: '1px solid var(--border-color)',
+                                    background: 'var(--surface)',
                                     cursor: 'pointer',
                                     transition: 'all 0.2s ease',
                                     textAlign: 'left'
@@ -96,7 +96,7 @@ export default function Login() {
                                     e.currentTarget.style.boxShadow = '0 10px 15px -3px rgba(0, 0, 0, 0.1)';
                                 }}
                                 onMouseOut={(e) => {
-                                    e.currentTarget.style.borderColor = '#e2e8f0';
+                                    e.currentTarget.style.borderColor = 'var(--border-color)';
                                     e.currentTarget.style.transform = 'translateY(0)';
                                     e.currentTarget.style.boxShadow = 'none';
                                 }}

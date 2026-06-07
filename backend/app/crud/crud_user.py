@@ -41,6 +41,8 @@ async def create_personas_bulk(db: AsyncSession, personas_in: List[PersonaCreate
             apellido_materno=obj_in_persona.apellido_materno,
             cedula_identidad=obj_in_persona.cedula_identidad,
             correo=obj_in_persona.correo,
+            fecha_nacimiento=obj_in_persona.fecha_nacimiento,
+            horas_practicas=obj_in_persona.horas_practicas,
             telefono_1=obj_in_persona.telefono_1,
             telefono_2=obj_in_persona.telefono_2
         )
@@ -158,6 +160,8 @@ async def create_user_with_persona(db: AsyncSession, obj_in_user: UsuarioCreate,
         apellido_materno=obj_in_persona.apellido_materno,
         cedula_identidad=obj_in_persona.cedula_identidad,
         correo=obj_in_persona.correo,
+        fecha_nacimiento=obj_in_persona.fecha_nacimiento,
+        horas_practicas=obj_in_persona.horas_practicas,
         telefono_1=obj_in_persona.telefono_1,
         telefono_2=obj_in_persona.telefono_2
     )
@@ -217,6 +221,8 @@ async def create_persona_with_auto_user(db: AsyncSession, obj_in_persona: Person
         apellido_materno=obj_in_persona.apellido_materno,
         cedula_identidad=obj_in_persona.cedula_identidad,
         correo=obj_in_persona.correo,
+        fecha_nacimiento=obj_in_persona.fecha_nacimiento,
+        horas_practicas=obj_in_persona.horas_practicas,
         telefono_1=obj_in_persona.telefono_1,
         telefono_2=obj_in_persona.telefono_2
     )
@@ -355,13 +361,9 @@ async def update_user(db: AsyncSession, user_id: int, obj_in: UsuarioUpdate) -> 
         db_user.estado = obj_in.estado
         
     if obj_in.roles is not None:
-        # Update roles
-        # first delete existing
-        await db.execute(UsuarioRol.__table__.delete().where(UsuarioRol.usuario_id == user_id))
-        # insert new roles
-        for role_id in obj_in.roles:
-            db_usuario_rol = UsuarioRol(usuario_id=user_id, rol_id=role_id)
-            db.add(db_usuario_rol)
+        # Update roles via ORM to keep the session in sync
+        result_roles = await db.execute(select(Rol).where(Rol.id.in_(obj_in.roles)))
+        db_user.roles = result_roles.scalars().all()
             
     if obj_in.persona is not None and db_user.usuario_persona:
         db_persona = db_user.usuario_persona.persona
@@ -407,6 +409,10 @@ async def update_persona(db: AsyncSession, persona_id: int, obj_in: PersonaUpdat
         db_persona.cedula_identidad = obj_in.cedula_identidad
     if obj_in.correo is not None:
         db_persona.correo = obj_in.correo
+    if obj_in.fecha_nacimiento is not None:
+        db_persona.fecha_nacimiento = obj_in.fecha_nacimiento
+    if obj_in.horas_practicas is not None:
+        db_persona.horas_practicas = obj_in.horas_practicas
     if obj_in.telefono_1 is not None:
         db_persona.telefono_1 = obj_in.telefono_1
     if obj_in.telefono_2 is not None:

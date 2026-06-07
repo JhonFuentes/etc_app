@@ -40,7 +40,7 @@ export default function EstadoSistema() {
                     <h2 style={{ fontSize: '1.5rem', fontWeight: '700', color: 'var(--text-main)' }}>Estado del Sistema</h2>
                     <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem' }}>Monitoreo en tiempo real de infraestructura y servicios</p>
                 </div>
-                <button className="btn" onClick={fetchStats} style={{ background: '#fff', border: '1px solid #e2e8f0' }}>
+                <button className="btn" onClick={fetchStats} style={{ background: 'var(--surface)', border: '1px solid var(--border-color)' }}>
                     <RefreshCw size={18} style={{ marginRight: '0.5rem' }} /> Actualizar Ahora
                 </button>
             </div>
@@ -94,7 +94,7 @@ export default function EstadoSistema() {
                                 </div>
                                 <span style={{ fontWeight: '700' }}>{stats?.cpu}%</span>
                             </div>
-                            <div style={{ height: '8px', background: '#f1f5f9', borderRadius: '4px', overflow: 'hidden' }}>
+                            <div style={{ height: '8px', background: 'var(--bg-secondary)', borderRadius: '4px', overflow: 'hidden' }}>
                                 <div style={{ width: `${stats?.cpu}%`, height: '100%', background: 'linear-gradient(90deg, var(--primary), #a855f7)', borderRadius: '4px' }}></div>
                             </div>
                         </div>
@@ -108,7 +108,7 @@ export default function EstadoSistema() {
                                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{stats?.ram_used} / {stats?.ram_total}</div>
                                 </div>
                             </div>
-                            <div style={{ height: '8px', background: '#f1f5f9', borderRadius: '4px', overflow: 'hidden' }}>
+                            <div style={{ height: '8px', background: 'var(--bg-secondary)', borderRadius: '4px', overflow: 'hidden' }}>
                                 <div style={{ width: `${stats?.ram}%`, height: '100%', background: 'linear-gradient(90deg, #3b82f6, #2dd4bf)', borderRadius: '4px' }}></div>
                             </div>
                         </div>
@@ -122,7 +122,7 @@ export default function EstadoSistema() {
                                     <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{stats?.disk_used} / {stats?.disk_total}</div>
                                 </div>
                             </div>
-                            <div style={{ height: '8px', background: '#f1f5f9', borderRadius: '4px', overflow: 'hidden' }}>
+                            <div style={{ height: '8px', background: 'var(--bg-secondary)', borderRadius: '4px', overflow: 'hidden' }}>
                                 <div style={{ width: `${stats?.disk}%`, height: '100%', background: 'linear-gradient(90deg, #f59e0b, #ef4444)', borderRadius: '4px' }}></div>
                             </div>
                         </div>

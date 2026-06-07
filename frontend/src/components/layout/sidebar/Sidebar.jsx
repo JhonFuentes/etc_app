@@ -27,7 +27,7 @@ export default function Sidebar() {
             width: '280px',
             flexShrink: 0,
             backgroundColor: 'var(--surface)', 
-            borderRight: '1px solid #e2e8f0', 
+            borderRight: '1px solid var(--border-color)', 
             padding: '1.5rem', 
             display: 'flex', 
             flexDirection: 'column',
@@ -65,7 +65,7 @@ export default function Sidebar() {
                 {activeRole?.nombre === 'Estudiante' && <StudentMenu />}
             </nav>
 
-            <div style={{ marginTop: '2rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            <div style={{ marginTop: '2rem', paddingTop: '1rem', borderTop: '1px solid var(--border-color)', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 {user?.roles?.length > 1 && (
                     <button 
                         onClick={handleSwitchRole}

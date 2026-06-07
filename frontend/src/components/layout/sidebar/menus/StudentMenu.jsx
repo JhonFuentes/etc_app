@@ -1,5 +1,5 @@
 import SidebarItem from '../SidebarItem';
-import { User, GraduationCap, LibraryBig, ClipboardList, CalendarClock } from 'lucide-react';
+import { User, GraduationCap, LibraryBig, ClipboardList, CalendarClock, Briefcase } from 'lucide-react';
 
 export default function StudentMenu() {
     return (
@@ -15,6 +15,7 @@ export default function StudentMenu() {
             </div>
             <SidebarItem icon={LibraryBig} label="Mis Materias Actuales" to="/dashboard/estudiante/materias" />
             <SidebarItem icon={ClipboardList} label="Mis Calificaciones" to="/dashboard/estudiante/calificaciones" />
+            <SidebarItem icon={Briefcase} label="Prácticas Profesionales" to="/dashboard/estudiante/practicas" />
             <SidebarItem icon={GraduationCap} label="Historial Académico" to="/dashboard/estudiante/historial" />
         </>
     );

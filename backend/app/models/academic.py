@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Date, ForeignKey, Table, Time, DECIMAL
+from sqlalchemy import Column, Integer, String, Date, DateTime, ForeignKey, Table, Time, DECIMAL, func
 from sqlalchemy.orm import relationship
 from app.db.session import Base
 
@@ -72,6 +72,7 @@ class Materia(Base):
     __tablename__ = "materias"
     
     id = Column(Integer, primary_key=True, index=True)
+    codigo = Column(String(7), nullable=True)
     nombre = Column(String(150), nullable=False)
     creditos = Column(Integer, nullable=False)
     estado = Column(String(20), default="Activo")
@@ -120,6 +121,18 @@ class EstudianteGrupo(Base):
     calificaciones = relationship("Calificacion", back_populates="inscripcion", cascade="all, delete-orphan")
     asistencias = relationship("Asistencia", back_populates="inscripcion", cascade="all, delete-orphan")
 
+class EstudianteCarrera(Base):
+    __tablename__ = "estudiante_carrera"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    estudiante_id = Column(Integer, ForeignKey("personas.id", ondelete="CASCADE"))
+    carrera_id = Column(Integer, ForeignKey("carreras.id", ondelete="CASCADE"))
+    fecha_inscripcion = Column(Date, nullable=False, server_default=func.current_date())
+    estado = Column(String(20), default="Activo")
+
+    estudiante = relationship("Persona")
+    carrera = relationship("Carrera")
+
 class DocenteGrupo(Base):
     __tablename__ = "docente_grupo"
     
@@ -166,3 +179,21 @@ class Asistencia(Base):
 # Update Grupo
 Grupo.estudiantes_rel = relationship("EstudianteGrupo", back_populates="grupo", cascade="all, delete-orphan")
 Grupo.esquemas = relationship("EsquemaEvaluacion", back_populates="grupo", cascade="all, delete-orphan")
+
+from datetime import datetime  # kept for backward compat in other modules
+
+class SolicitudHoras(Base):
+    __tablename__ = "solicitudes_horas_practicas"
+    
+    id = Column(Integer, primary_key=True, index=True)
+    estudiante_id = Column(Integer, ForeignKey("personas.id", ondelete="CASCADE"), nullable=False)
+    cantidad_horas = Column(Integer, nullable=False)
+    descripcion = Column(String, nullable=True)
+    estado = Column(String(20), default="Pendiente") # 'Pendiente', 'Aprobado', 'Rechazado'
+    fecha_solicitud = Column(DateTime, server_default=func.now())
+    fecha_procesado = Column(DateTime, nullable=True)
+    observaciones_director = Column(String, nullable=True)
+    procesado_por = Column(Integer, ForeignKey("personas.id"), nullable=True)
+
+    estudiante = relationship("Persona", foreign_keys=[estudiante_id])
+    director = relationship("Persona", foreign_keys=[procesado_por])

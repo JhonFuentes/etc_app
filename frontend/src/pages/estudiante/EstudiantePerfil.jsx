@@ -28,7 +28,7 @@ export default function EstudiantePerfil() {
                         width: '80px',
                         height: '80px',
                         borderRadius: '50%',
-                        background: 'white',
+                        background: 'var(--surface)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
@@ -50,8 +50,8 @@ export default function EstudiantePerfil() {
                                 <CreditCard size={20} color="var(--primary)" />
                             </div>
                             <div>
-                                <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Documento de Identidad</div>
-                                <div style={{ fontWeight: '600' }}>{persona.numero_documento}</div>
+                                <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Cédula de Identidad</div>
+                                <div style={{ fontWeight: '600' }}>{persona.cedula_identidad}</div>
                             </div>
                         </div>
 
@@ -71,7 +71,7 @@ export default function EstudiantePerfil() {
                             </div>
                             <div>
                                 <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Teléfono Principal</div>
-                                <div style={{ fontWeight: '600' }}>{persona.telefono_principal || 'No registrado'}</div>
+                                <div style={{ fontWeight: '600' }}>{persona.telefono_1 || 'No registrado'}</div>
                             </div>
                         </div>
 
@@ -82,7 +82,7 @@ export default function EstudiantePerfil() {
                                 </div>
                                 <div>
                                     <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Teléfono Secundario</div>
-                                    <div style={{ fontWeight: '600' }}>{persona.telefono_secundario}</div>
+                                    <div style={{ fontWeight: '600' }}>{persona.telefono_2}</div>
                                 </div>
                             </div>
                         )}
@@ -93,12 +93,12 @@ export default function EstudiantePerfil() {
                             </div>
                             <div>
                                 <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>Fecha de Nacimiento</div>
-                                <div style={{ fontWeight: '600' }}>{persona.fecha_nacimiento || 'No registrada'}</div>
+                                <div style={{ fontWeight: '600' }}>{persona.fecha_nacimiento ? new Date(persona.fecha_nacimiento).toLocaleDateString() : 'No registrada'}</div>
                             </div>
                         </div>
                     </div>
                     
-                    <div style={{ marginTop: '3rem', padding: '1rem', background: '#f8fafc', borderRadius: '8px', border: '1px solid #e2e8f0' }}>
+                    <div style={{ marginTop: '3rem', padding: '1rem', background: 'var(--bg-color)', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
                         <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>
                             <strong>Nota:</strong> Si requieres actualizar alguno de tus datos personales, por favor comunícate con la administración o coordinación académica.
                         </p>

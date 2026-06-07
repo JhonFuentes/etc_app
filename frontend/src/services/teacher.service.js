@@ -47,6 +47,10 @@ export const teacherService = {
         });
     },
 
+    getOpcionesAvance: async (grupoId) => {
+        return request(`/docente/grupos/${grupoId}/opciones-avance`);
+    },
+
     avanzarGrupo: async (grupoId, data) => {
         return request(`/docente/grupos/${grupoId}/avanzar`, {
             method: 'POST',

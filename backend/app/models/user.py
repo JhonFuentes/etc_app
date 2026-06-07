@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Boolean, ForeignKey
+from sqlalchemy import Column, Integer, String, Boolean, ForeignKey, Date
 from sqlalchemy.orm import relationship
 from app.db.session import Base
 
@@ -18,6 +18,8 @@ class Persona(Base):
     apellido_materno = Column(String(100), nullable=True)
     cedula_identidad = Column(String(50), unique=True, nullable=False)
     correo = Column(String(150), unique=True, index=True, nullable=False)
+    fecha_nacimiento = Column(Date, nullable=True)
+    horas_practicas = Column(Integer, default=0)
     telefono_1 = Column(String(20), nullable=False)
     telefono_2 = Column(String(20), nullable=True)
     estado = Column(String(20), default="Activo")

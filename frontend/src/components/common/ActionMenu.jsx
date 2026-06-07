@@ -51,7 +51,7 @@ export default function ActionMenu({
                 }}
                 className="btn-icon"
                 style={{
-                    background: isOpen ? '#f1f5f9' : 'transparent',
+                    background: isOpen ? 'var(--bg-secondary)' : 'transparent',
                     border: 'none',
                     borderRadius: '8px',
                     width: '32px',
@@ -74,10 +74,10 @@ export default function ActionMenu({
                     right: 0,
                     marginTop: '0.5rem',
                     width: '180px',
-                    backgroundColor: '#fff',
+                    backgroundColor: 'var(--surface)',
                     borderRadius: '12px',
                     boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
-                    border: '1px solid #f1f5f9',
+                    border: '1px solid var(--bg-secondary)',
                     padding: '0.5rem',
                     zIndex: 1000,
                     animation: 'scaleIn 0.2s ease-out'
@@ -121,7 +121,7 @@ export default function ActionMenu({
                     to { opacity: 1; transform: scale(1) translateY(0); }
                 }
                 .action-menu-item:hover {
-                    background-color: #f8fafc !important;
+                    background-color: var(--bg-color) !important;
                     transform: translateX(4px);
                 }
             `}</style>
